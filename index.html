@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGPC — In-Haus Industrial</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F4F1;--bg2:#FFFFFF;--bg3:#EEECEA;--bg4:#E5E3DF;
+  --txt:#1A1A18;--txt2:#5C5A55;--txt3:#9E9B94;
+  --brd:#DDD9D3;--brd2:#C8C5BE;
+  --orange:#D56800;--orange-bg:#FEF0E3;--orange-dk:#A84F00;
+  --info:#185FA5;--info-bg:#E6F1FB;
+  --green:#3B6D11;--green-bg:#EAF3DE;
+  --warn:#854F0B;--warn-bg:#FAEEDA;
+  --red:#A32D2D;--red-bg:#FCEBEB;
+  --r:8px;--r2:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1A1A18;--bg2:#232320;--bg3:#2C2C29;--bg4:#363633;--txt:#E5E3DF;--txt2:#9E9B94;--txt3:#6B6960;--brd:#36342F;--brd2:#48463F;--info-bg:#0C2840;--green-bg:#182E08;--warn-bg:#2E1E05;--red-bg:#2E0D0D;--orange-bg:#2E1800}
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--txt);font-size:13px;min-height:100vh}
+/* ── LAYOUT ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:210px;flex-shrink:0;background:var(--bg2);border-right:.5px solid var(--brd);display:flex;flex-direction:column;overflow-y:auto}
+.main{flex:1;overflow-y:auto;padding:24px}
+/* ── SIDEBAR ── */
+.sb-logo{padding:16px 14px 12px;border-bottom:.5px solid var(--brd)}
+.sb-logo img{height:32px;width:auto}
+.sb-logo-txt{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em;margin-top:5px}
+.sb-sect{font-size:10px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em;padding:12px 14px 4px}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 12px;margin:1px 6px;border-radius:var(--r);font-size:12px;color:var(--txt2);cursor:pointer;border:none;background:transparent;width:calc(100%-12px);text-align:left;transition:all .12s}
+.sb-item:hover{background:var(--bg3);color:var(--txt)}
+.sb-item.on{background:var(--orange-bg);color:var(--orange-dk);font-weight:500}
+.sb-item svg{flex-shrink:0;opacity:.7}
+.sb-bot{margin-top:auto;padding:10px 14px;border-top:.5px solid var(--brd);font-size:10px;color:var(--txt3)}
+/* ── PANES ── */
+.pane{display:none}.pane.on{display:block}
+/* ── CARD ── */
+.card{background:var(--bg2);border:.5px solid var(--brd);border-radius:var(--r2);padding:16px 18px;margin-bottom:12px}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.pt{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.ps{font-size:12px;color:var(--txt2);margin-top:2px}
+/* ── METRICS ── */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metrics-7{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:14px}
+@media(max-width:1100px){.metrics-7{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:720px){.metrics-7{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--bg2);border:.5px solid var(--brd);border-radius:var(--r2);padding:12px 14px}
+.m-lbl{font-size:11px;color:var(--txt2);font-weight:500;margin-bottom:4px}
+.m-val{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.m-sub{font-size:11px;color:var(--txt3);margin-top:3px}
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.b-green{background:var(--green-bg);color:var(--green)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-info{background:var(--info-bg);color:var(--info)}
+.b-sec{background:var(--bg3);color:var(--txt2)}
+.b-orange{background:var(--orange-bg);color:var(--orange-dk)}
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--txt3);text-align:left;padding:7px 10px;border-bottom:.5px solid var(--brd);white-space:nowrap}
+td{padding:8px 10px;border-bottom:.5px solid var(--brd);font-size:12px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+/* ── FORM ── */
+.fg{margin-bottom:10px}
+.fl{font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:4px;display:block}
+input[type=text],input[type=date],select,textarea{width:100%;font-size:12px;padding:6px 10px;border:.5px solid var(--brd2);border-radius:var(--r);background:var(--bg);color:var(--txt);font-family:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange-bg)}
+textarea{resize:vertical;min-height:60px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid .full{grid-column:1/-1}
+/* ── BUTTONS ── */
+.btn{padding:6px 14px;font-size:12px;font-weight:500;border:.5px solid var(--brd2);border-radius:var(--r);background:var(--bg2);color:var(--txt);cursor:pointer;transition:all .12s;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:var(--bg3)}
+.btn-primary{background:var(--orange);color:#fff;border-color:transparent}
+.btn-primary:hover{filter:brightness(.9)}
+.btn-ghost{border-color:transparent;background:transparent}
+.btn-sm{padding:3px 9px;font-size:11px}
+.btn-danger{color:var(--red);border-color:transparent;background:transparent}
+/* ── TABS ── */
+.tabs{display:flex;gap:3px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:5px 12px;font-size:12px;border:.5px solid var(--brd);border-radius:var(--r);background:transparent;color:var(--txt2);cursor:pointer;transition:all .12s}
+.tab.on{background:var(--bg2);color:var(--txt);border-color:var(--brd2);font-weight:500}
+/* ── FILTER BAR ── */
+.fb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.sw{flex:1;min-width:150px;position:relative}
+.sw svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.4}
+.sw input{padding-left:28px}
+/* ── PILAR CHECKLIST ── */
+.pilar-group{margin-bottom:2px}
+.pg-hdr{background:var(--orange);color:#fff;font-size:12px;font-weight:600;padding:8px 12px;border-radius:var(--r);cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin-bottom:1px;user-select:none}
+.pg-body{display:none;background:var(--bg2);border:.5px solid var(--brd);border-radius:0 0 var(--r) var(--r);overflow:hidden}
+.pg-body.open{display:block}
+.pq-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:.5px solid var(--brd)}
+.pq-row:last-child{border-bottom:none}
+.pq-txt{flex:1;font-size:12px;line-height:1.4}
+.pq-peso{font-size:10px;color:var(--txt3);white-space:nowrap}
+.nota-sel{width:80px;font-size:12px;padding:4px 6px;border:.5px solid var(--brd2);border-radius:var(--r);background:var(--bg);color:var(--txt);cursor:pointer}
+.nota-sel[data-v="sim"]{background:var(--green-bg);color:var(--green);border-color:var(--green);font-weight:600}
+.nota-sel[data-v="parcial"]{background:var(--warn-bg);color:var(--warn);border-color:var(--warn);font-weight:600}
+.nota-sel[data-v="nao"]{background:var(--red-bg);color:var(--red);border-color:var(--red);font-weight:600}
+.nota-sel:focus{border-color:var(--orange)}
+.obs-inp{width:200px;font-size:11px;padding:4px 7px;border:.5px solid var(--brd2);border-radius:var(--r);background:var(--bg);color:var(--txt)}
+.subtotal-row{background:var(--bg3);display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-top:.5px solid var(--brd)}
+.nota-final-row{background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:0 0 var(--r2) var(--r2);margin-top:8px}
+/* ── RADAR-LIKE SUMMARY ── */
+.pilar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.pg-card{background:var(--bg2);border:.5px solid var(--brd);border-radius:var(--r2);padding:12px 14px;position:relative;overflow:hidden}
+.pg-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.pg-card.g::after{background:var(--green)}
+.pg-card.w::after{background:var(--warn)}
+.pg-card.r::after{background:var(--red)}
+.pg-card.o::after{background:var(--orange)}
+.pg-nome{font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:4px}
+.pg-nota{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.pg-bar{height:4px;background:var(--bg4);border-radius:2px;margin-top:6px;overflow:hidden}
+.pg-bar-fill{height:100%;border-radius:2px;transition:width .4s}
+/* ── MODAL ── */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-start;justify-content:center;padding-top:48px;overflow-y:auto}
+.ov.open{display:flex}
+.modal{background:var(--bg2);border:.5px solid var(--brd2);border-radius:var(--r2);padding:22px;width:100%;max-width:600px;margin:0 16px 32px}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.mt{font-size:15px;font-weight:600}
+/* ── HISTORICO ── */
+.hist-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:.5px solid var(--brd)}
+.hist-row:last-child{border-bottom:none}
+.prog-bar{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden;width:100px;flex-shrink:0}
+.prog-fill{height:100%;border-radius:3px;transition:width .3s}
+/* ── EMPTY ── */
+.empty{padding:32px;text-align:center;color:var(--txt3);font-size:13px}
+/* ── SECTION HEADER ── */
+.sh{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+/* ── TREND ── */
+.trend-up{color:var(--green)}
+.trend-dn{color:var(--red)}
+.trend-eq{color:var(--txt3)}
+/* ── PLANO DE AÇÃO ── */
+.pa-card{background:var(--bg2);border:.5px solid var(--brd);border-radius:var(--r2);padding:14px 16px;margin-bottom:8px;transition:border-color .15s}
+.pa-card:hover{border-color:var(--orange)}
+.pa-status-sel{font-size:12px;padding:4px 8px;border:.5px solid var(--brd2);border-radius:var(--r);background:var(--bg);color:var(--txt);cursor:pointer}
+.pa-btn{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;font-size:11px;font-weight:600;border-radius:var(--r);border:none;cursor:pointer;transition:all .12s;white-space:nowrap}
+.pa-btn-open{background:var(--red-bg);color:var(--red)}
+.pa-btn-open:hover{background:var(--red);color:#fff}
+.pa-btn-exists{background:var(--warn-bg);color:var(--warn)}
+.pa-btn-exists:hover{background:var(--warn);color:#fff}
+.status-aberta{color:var(--red);font-weight:600}
+.status-andamento{color:var(--warn);font-weight:600}
+.status-concluida{color:var(--green);font-weight:600}
+.status-cancelada{color:var(--txt3);font-weight:600}
+.sem-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.sem-alerta{background:#3D3000;color:#F0C000;border:.5px solid #6B5500}
+.sem-tratar{background:#3D1800;color:#FF7A00;border:.5px solid #7A3000}
+.sem-critico{background:#3D0000;color:#FF4444;border:.5px solid #7A0000}
+.sem-vencido{background:#2A0000;color:#FF2222;border:.5px solid #660000}
+.pilar-filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.pf-btn{padding:5px 12px;font-size:12px;font-weight:500;border:.5px solid var(--brd2);border-radius:20px;background:transparent;color:var(--txt2);cursor:pointer;transition:all .12s}
+.pf-btn.on{background:var(--orange);color:#fff;border-color:transparent}
+.pg-card{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.pg-card:hover{transform:translateY(-2px);box-shadow:0 4px 16px rgba(0,0,0,.12);border-color:var(--orange)}
+.pg-card:hover .pg-nome{color:var(--orange-dk)}
+.nota-drill{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
+.nota-drill:hover{opacity:.75}
+.drill-modal{max-width:760px}
+.drill-group{margin-bottom:8px;border:.5px solid var(--brd);border-radius:var(--r);overflow:hidden}
+.drill-gh{background:var(--orange);color:#fff;font-size:12px;font-weight:600;padding:7px 12px;display:flex;justify-content:space-between}
+.drill-row{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border-bottom:.5px solid var(--brd);background:var(--bg2)}
+.drill-row:last-child{border-bottom:none}
+.drill-row:hover{background:var(--bg3)}
+.drill-q{flex:1;font-size:12px;line-height:1.45}
+.drill-nota{font-size:14px;font-weight:700;min-width:28px;text-align:center}
+.drill-peso{font-size:10px;color:var(--txt3);white-space:nowrap}
+.drill-obs{font-size:11px;color:var(--txt2);font-style:italic;margin-top:2px}
+.drill-subtotal{background:var(--bg3);display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-size:12px;font-weight:600;border-top:.5px solid var(--brd)}
+.nota-pill{display:inline-block;width:28px;height:28px;border-radius:50%;font-size:12px;font-weight:700;line-height:28px;text-align:center;color:#fff}
+.np-0,.np-1{background:var(--red)}
+.np-2,.np-3{background:var(--warn)}
+.np-4{background:var(--green)}
+.np-5{background:#27a015}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <svg width="90" height="28" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+      <text x="0" y="44" font-family="Arial,sans-serif" font-size="44" font-weight="700" fill="#4D4D4D">In</text>
+      <text x="52" y="44" font-family="Arial,sans-serif" font-size="44" font-weight="700" fill="#D56800">·</text>
+      <text x="68" y="44" font-family="Arial,sans-serif" font-size="44" font-weight="700" fill="#D56800">Haus</text>
+    </svg>
+    <div class="sb-logo-txt">SIGPC · Gestão de Performance</div>
+  </div>
+
+  <div class="sb-sect">Navegação</div>
+  <button class="sb-item on" onclick="goPane('dashboard',this)">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Painel Geral
+  </button>
+  <button class="sb-item" onclick="goPane('avaliar',this)">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+    Avaliar Contrato
+  </button>
+  <button class="sb-item" onclick="goPane('historico',this)">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-4"/></svg>
+    Histórico Mensal
+  </button>
+  <button class="sb-item" onclick="goPane('contratos',this)">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+    Contratos
+  </button>
+  <button class="sb-item" onclick="goPane('cadastrar',this)">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    Cadastrar Contrato
+  </button>
+  <button class="sb-item" onclick="goPane('planoacao',this)">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Plano de Ação
+    <span id="pa-badge" style="display:none;margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px"></span>
+  </button>
+
+  <div class="sb-sect">Exportar</div>
+  <button class="sb-item" onclick="exportJSON()">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Exportar dados
+  </button>
+  <button class="sb-item" onclick="importJSON()">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Importar dados
+  </button>
+  <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleImport(event)">
+
+  <div class="sb-bot">v2.0 · In-Haus Industrial</div>
+</aside>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="pane on" id="pane-dashboard">
+  <div class="ph">
+    <div><div class="pt">Painel Geral</div><div class="ps">Visão consolidada de todos os contratos e meses avaliados</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="dash-ct" onchange="renderDash()" style="width:200px"><option value="">Todos os contratos</option></select>
+      <select id="dash-mes" onchange="renderDash()" style="width:140px"><option value="">Todos os meses</option></select>
+    </div>
+  </div>
+  <div class="metrics-7" id="dash-metrics"></div>
+  <div class="card">
+    <div class="sh">Avaliações por contrato e mês</div>
+    <div class="tbl-wrap" id="dash-table"></div>
+  </div>
+</div>
+
+<!-- AVALIAR -->
+<div class="pane" id="pane-avaliar">
+  <div class="ph">
+    <div><div class="pt">Avaliar Contrato</div><div class="ps">Preencha os 9 pilares para o contrato e mês selecionados</div></div>
+    <button class="btn btn-primary" onclick="salvarAvaliacao()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13"/><polyline points="7,3 7,8 15,8"/></svg>
+      Salvar avaliação
+    </button>
+  </div>
+
+  <!-- Seleção contrato/mês -->
+  <div class="card">
+    <div class="fgrid">
+      <div class="fg">
+        <label class="fl">Contrato</label>
+        <select id="av-ct" onchange="onAvContratoChange()" style="width:100%"><option value="">Selecionar contrato...</option></select>
+      </div>
+      <div class="fg">
+        <label class="fl">Mês/Ano de referência</label>
+        <input type="month" id="av-mes" style="width:100%">
+      </div>
+      <div class="fg full">
+        <label class="fl">Responsável pela avaliação</label>
+        <input type="text" id="av-resp" placeholder="Nome do responsável">
+      </div>
+    </div>
+    <div id="av-alert" style="margin-top:8px;font-size:12px;color:var(--warn)"></div>
+  </div>
+
+  <!-- Filtro de pilar -->
+  <div class="pilar-filter-bar" id="av-pilar-filter" style="margin-bottom:0"></div>
+
+  <!-- Pilares -->
+  <div id="pilares-container"></div>
+
+  <!-- Nota final consolidada -->
+  <div class="nota-final-row" id="nota-final-bar" style="border-radius:var(--r2);margin-top:0">
+    <span style="font-size:13px;font-weight:600">SAÚDE GERAL DO CONTRATO</span>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="nf-semaforo" style="font-size:16px"></span>
+      <span id="nf-nota" style="font-size:28px;font-weight:700"></span>
+      <span style="font-size:12px;opacity:.8">/3,0</span>
+    </div>
+  </div>
+</div>
+
+<!-- HISTÓRICO -->
+<div class="pane" id="pane-historico">
+  <div class="ph">
+    <div><div class="pt">Histórico Mensal</div><div class="ps">Evolução dos pilares ao longo dos meses por contrato</div></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="hist-ct" onchange="renderHistorico()" style="width:220px"><option value="">Selecionar contrato...</option></select>
+      <select id="hist-mes" onchange="renderHistorico()" style="width:140px"><option value="">Todos os meses</option></select>
+    </div>
+  </div>
+  <div id="hist-content"></div>
+</div>
+
+<!-- CONTRATOS -->
+<div class="pane" id="pane-contratos">
+  <div class="ph">
+    <div><div class="pt">Contratos</div><div class="ps">Carteira de contratos cadastrados</div></div>
+    <button class="btn btn-primary" onclick="goPane('cadastrar', document.querySelector('.sb-item:nth-child(6)'))">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Novo contrato
+    </button>
+  </div>
+  <div class="card">
+    <div class="fb">
+      <div class="sw"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="ct-q" placeholder="Buscar..." oninput="renderContratos()"></div>
+      <select id="ct-tier" onchange="renderContratos()" style="width:110px"><option value="">Todo Tier</option><option>Tier 1</option><option>Tier 2</option><option>Tier 3</option></select>
+      <select id="ct-status" onchange="renderContratos()" style="width:130px"><option value="">Todos status</option><option>Ativo</option><option>Em alerta</option><option>Crítico</option><option>Encerrado</option></select>
+    </div>
+    <div class="tbl-wrap" id="ct-table"></div>
+  </div>
+</div>
+
+<!-- CADASTRAR -->
+<div class="pane" id="pane-cadastrar">
+  <div class="ph"><div><div class="pt">Cadastrar Contrato</div><div class="ps">Adicione um novo contrato à carteira</div></div></div>
+  <div class="card">
+    <div class="fgrid">
+      <div class="fg"><label class="fl">Nº / Código do contrato</label><input type="text" id="f-num" placeholder="Ex: ICJ 5900.0131946.25.2"></div>
+      <div class="fg"><label class="fl">Nome do cliente</label><input type="text" id="f-cliente" placeholder="Ex: Petrobras"></div>
+      <div class="fg full"><label class="fl">Objeto / Serviço</label><input type="text" id="f-objeto" placeholder="Ex: Multisserviços administrativos e locação de equipamentos"></div>
+      <div class="fg"><label class="fl">Valor total (R$)</label><input type="text" id="f-valor" placeholder="Ex: 235.899.113,69"></div>
+      <div class="fg"><label class="fl">Responsável / Preposto</label><input type="text" id="f-resp" placeholder="Ex: Nome da gestora"></div>
+      <div class="fg"><label class="fl">Data de início</label><input type="date" id="f-inicio"></div>
+      <div class="fg"><label class="fl">Data de término</label><input type="date" id="f-fim"></div>
+      <div class="fg"><label class="fl">Tier</label><select id="f-tier" style="width:100%"><option>Tier 1</option><option>Tier 2</option><option>Tier 3</option></select></div>
+      <div class="fg"><label class="fl">Status</label><select id="f-status" style="width:100%"><option>Ativo</option><option>Em alerta</option><option>Crítico</option><option>Encerrado</option></select></div>
+      <div class="fg full"><label class="fl">Local / Endereço</label><input type="text" id="f-local" placeholder="Ex: Brasília - DF"></div>
+      <div class="fg full"><label class="fl">Observações / Riscos</label><textarea id="f-obs"></textarea></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+      <button class="btn" onclick="clearContrato()">Limpar</button>
+      <button class="btn btn-primary" onclick="salvarContrato()">Salvar contrato</button>
+    </div>
+    <div id="f-msg" style="margin-top:8px;font-size:12px"></div>
+  </div>
+  <div class="card"><div class="sh">Contratos cadastrados</div><div id="cad-list"></div></div>
+</div>
+<!-- PLANO DE AÇÃO -->
+<div class="pane" id="pane-planoacao">
+  <div class="ph">
+    <div><div class="pt">Plano de Ação</div><div class="ps">Acompanhe todos os planos criados na avaliação, por pilar, responsável e status</div></div>
+    <button class="btn btn-primary" onclick="openPAModal()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nova ação manual
+    </button>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card" style="padding:12px 16px">
+    <div class="fb" style="margin-bottom:8px">
+      <div class="sw"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="pa-q" placeholder="Buscar ação, pergunta, responsável..." oninput="renderPA()"></div>
+      <select id="pa-ct-fil" onchange="renderPA()" style="width:190px"><option value="">Todos os contratos</option></select>
+      <select id="pa-status-fil" onchange="renderPA()" style="width:130px">
+        <option value="">Todos os status</option>
+        <option>Aberta</option><option>Em andamento</option><option>Concluída</option><option>Cancelada</option>
+      </select>
+      <select id="pa-sem-fil" onchange="renderPA()" style="width:150px">
+        <option value="">🔔 Todos os prazos</option>
+        <option value="alerta">🟡 Alerta (4 dias)</option>
+        <option value="tratar">🟠 Tratar (2–3 dias)</option>
+        <option value="critico">🔴 Crítico (0–1 dia)</option>
+        <option value="vencido">⛔ Vencido</option>
+      </select>
+    </div>
+    <div class="pilar-filter-bar" id="pa-pilar-filter"></div>
+  </div>
+
+  <!-- Resumo rápido -->
+  <div class="metrics" id="pa-metrics" style="grid-template-columns:repeat(4,1fr)"></div>
+
+  <!-- Lista de ações -->
+  <div id="pa-list"></div>
+</div>
+
+</main>
+</div>
+
+<!-- Modal Plano de Ação -->
+<div class="ov" id="pa-modal-ov">
+  <div class="modal" style="max-width:540px">
+    <div class="mh"><span class="mt" id="pa-modal-title">Novo plano de ação</span><button class="btn btn-sm" onclick="closePAModal()">✕</button></div>
+    <div class="fgrid">
+      <div class="fg full"><label class="fl">Pergunta / Origem</label><input type="text" id="pa-m-perg" placeholder="Descreva a origem ou o que precisa melhorar" readonly style="color:var(--txt2)"></div>
+      <div class="fg full"><label class="fl">Ação corretiva / preventiva</label><textarea id="pa-m-acao" placeholder="Descreva detalhadamente a ação a ser tomada..."></textarea></div>
+      <div class="fg"><label class="fl">Pilar</label><select id="pa-m-pilar" style="width:100%"><option value="">Selecionar...</option></select></div>
+      <div class="fg"><label class="fl">Contrato</label><select id="pa-m-ct" style="width:100%"><option value="">Selecionar...</option></select></div>
+      <div class="fg"><label class="fl">Responsável</label><input type="text" id="pa-m-resp" placeholder="Nome do responsável"></div>
+      <div class="fg"><label class="fl">Prazo (deadline)</label><input type="date" id="pa-m-prazo"></div>
+      <div class="fg"><label class="fl">Prioridade</label><select id="pa-m-prio" style="width:100%"><option>Alta</option><option>Média</option><option>Baixa</option></select></div>
+      <div class="fg"><label class="fl">Status</label><select id="pa-m-status" style="width:100%"><option>Aberta</option><option>Em andamento</option><option>Concluída</option><option>Cancelada</option></select></div>
+      <div class="fg full"><label class="fl">Observações / Evidências de conclusão</label><textarea id="pa-m-obs" placeholder="Registre aqui evidências, comentários ou atualização de status..."></textarea></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn" onclick="closePAModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarPA()">Salvar plano de ação</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal detalhe avaliação -->
+<div class="ov" id="det-ov">
+  <div class="modal" id="det-box"></div>
+</div>
+
+<!-- Modal drill-down pilar -->
+<div class="ov" id="drill-ov">
+  <div class="modal drill-modal" id="drill-box"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════════
+const PILARES_DEF = {
+  "Planejamento": { peso: 0.15, grupos: {
+    "Governança do Planejamento": [
+      ["Existe planejamento mestre do contrato (macro)?",3],
+      ["Existe programação semanal de serviços?",3],
+      ["A programação semanal é cumprida (aderência ≥ 85%)?",3],
+      ["Existe controle de backlog de OSs?",3],
+      ["Existe programação de longo prazo (trimestral/anual)?",3],
+      ["Existe integração do planejamento com o cliente?",3]
+    ],
+    "Controle e Desempenho": [
+      ["Existe análise de desvios da programação?",3],
+      ["Existe controle de produtividade (HH real vs. planejado)?",3],
+      ["Existe curva de avanço físico atualizada?",3],
+      ["Existe gestão visual dos indicadores (dashboard/mural)?",3],
+      ["Existe análise de riscos operacionais do planejamento?",3],
+      ["O CMMS/sistema de OS está atualizado e em uso?",3],
+      ["Existe controle de OSs por tipo (corretiva/preventiva/preditiva)?",3]
+    ],
+    "Indicadores de Performance": [
+      ["Aderência da programação ≥ 85%?",3],
+      ["Backlog em semanas-HH < 2 semanas?",3],
+      ["Taxa de corretivas ≤ 30%?",3],
+      ["Produtividade ≥ 85% (HH útil/HH disponível)?",3],
+      ["% de reprogramação ≤ 15%?",3],
+      ["Atendimento a prazo de OSs corretivas urgentes ≤ 4h?",3],
+      ["Atendimento a prazo de OSs preventivas conforme PMOC?",3]
+    ],
+    "Integração Planejamento × Operação × Suprimentos": [
+      ["Há integração entre planejamento e operação (reunião diária/semanal)?",3],
+      ["Suprimentos recebe necessidades de materiais com antecedência?",3],
+      ["Há rastreabilidade de materiais por OS?",3],
+      ["O plano de manutenção considera disponibilidade de mão de obra?",3]
+    ]
+  }},
+  "Pessoas": { peso: 0.12, grupos: {
+    "Efetivo e Capacidade": [
+      ["Efetivo completo conforme contrato?",3],
+      ["Funções críticas possuem backup (substituto treinado)?",3],
+      ["Absenteísmo monitorado e abaixo da meta (≤ 3,5%)?",3],
+      ["Horas extras dentro do limite legal e contratual?",3],
+      ["Dificuldade de recrutamento para postos críticos?",3]
+    ],
+    "Treinamento e Competências": [
+      ["Treinamentos obrigatórios em dia (100%)?",3],
+      ["Matriz de competências atualizada?",3],
+      ["Integrações de novos colaboradores realizadas?",3],
+      ["ASOs vigentes para todos os colaboradores?",3],
+      ["Há plano de treinamento anual definido e em execução?",3],
+      ["Líderes treinados em gestão, segurança e qualidade?",3]
+    ],
+    "Engajamento e Clima": [
+      ["Existem avaliações de desempenho periódicas?",3],
+      ["Há pesquisa de clima organizacional?",3],
+      ["Existem conflitos recorrentes na equipe?",3],
+      ["Há sobrecarga de equipes identificada e tratada?",3],
+      ["Plano de desenvolvimento de liderança em execução?",3]
+    ],
+    "Indicadores de Pessoas": [
+      ["Turnover ≤ 5% ao mês?",3],
+      ["Índice de absenteísmo ≤ 3,5%?",3],
+      ["Ações trabalhistas relevantes em aberto?",3],
+      ["Risco de paralisação / greve?",3]
+    ]
+  }},
+  "Suprimentos": { peso: 0.12, grupos: {
+    "Processo de Compras": [
+      ["Requisições possuem SLA definido e monitorado?",3],
+      ["Compras atendem o prazo da operação (sem parar serviço)?",3],
+      ["Existe controle de lead time por fornecedor/item?",3],
+      ["Existe follow-up ativo de compras em andamento?",3],
+      ["Há compras emergenciais recorrentes (> 15% do total)?",3],
+      ["Existe processo de aprovação de compras definido?",3]
+    ],
+    "Gestão de Fornecedores": [
+      ["Fornecedores homologados e documentação em dia?",3],
+      ["Fornecedores críticos possuem alternativa (backup)?",3],
+      ["Contratos de fornecimento próximos do vencimento?",3],
+      ["Há avaliação de desempenho de fornecedores (mínimo semestral)?",3],
+      ["Fornecedores de itens importados com risco de atraso?",3]
+    ],
+    "Itens Críticos e Estratégicos": [
+      ["Itens críticos mapeados (curva ABC aplicada)?",3],
+      ["Existe estoque de segurança para itens de alto giro?",3],
+      ["Itens de longa importação com cobertura mínima de 90 dias?",3],
+      ["Existe integração de suprimentos com planejamento de OS?",3],
+      ["Catálogo de materiais atualizado e padronizado?",3]
+    ],
+    "Indicadores de Suprimentos": [
+      ["% requisições atendidas no SLA ≥ 90%?",3],
+      ["% compras emergenciais ≤ 10%?",3],
+      ["Lead time médio dentro da meta?",3],
+      ["Score médio de fornecedores ≥ 4,0?",3]
+    ]
+  }},
+  "Almoxarifado": { peso: 0.08, grupos: {
+    "Controle de Estoque": [
+      ["Inventário atualizado (mínimo mensal)?",3],
+      ["Acuracidade de estoque ≥ 98%?",3],
+      ["Existem rupturas de estoque para itens críticos?",3],
+      ["Curva ABC implantada e atualizada?",3],
+      ["Estoque mínimo e máximo definidos por item?",3],
+      ["Itens obsoletos identificados e tratados?",3],
+      ["Materiais com validade monitorados (FEFO)?",3]
+    ],
+    "Rastreabilidade e Qualidade": [
+      ["Materiais possuem rastreabilidade (etiqueta/código)?",3],
+      ["Entradas e saídas de materiais registradas no sistema?",3],
+      ["Existe controle de devolução de materiais?",3],
+      ["Materiais recebidos passam por inspeção de qualidade?",3],
+      ["Certificados e documentos de materiais controlados?",3]
+    ],
+    "Layout e Organização": [
+      ["Layout do almoxarifado favorece a produtividade?",3],
+      ["Tempo de atendimento de requisições ≤ 30 min?",3],
+      ["Segurança do almoxarifado atende às NRs aplicáveis?",3],
+      ["Existe segregação de materiais danificados/em inspeção?",3]
+    ],
+    "Indicadores de Almoxarifado": [
+      ["Acuracidade ≥ 98%?",3],
+      ["Ruptura de itens críticos = 0?",3],
+      ["Giro de estoque dentro da meta?",3],
+      ["Tempo médio de atendimento ≤ 30 min?",3]
+    ]
+  }},
+  "Financeiro": { peso: 0.18, grupos: {
+    "Receita e Margem": [
+      ["Contrato é lucrativo (margem positiva)?",3],
+      ["Margem real vs. margem orçada — desvio ≤ 5%?",3],
+      ["Receita realizada vs. prevista — aderência ≥ 95%?",3],
+      ["Custos indiretos controlados e dentro do orçamento?",3],
+      ["Existe previsão financeira (forecast) atualizada?",3]
+    ],
+    "Medição e Faturamento": [
+      ["Medições enviadas dentro do prazo contratual?",3],
+      ["Medições sem pendências ou glosas relevantes?",3],
+      ["Checklist de conformidade realizado antes de cada medição?",3],
+      ["Glosas respondidas e contestadas dentro do prazo?",3],
+      ["Pleitos identificados, quantificados e formalizados?",3]
+    ],
+    "Controle de Custos": [
+      ["Desvios orçamentários analisados mensalmente?",3],
+      ["Oportunidades de ganho (redução de custo) mapeadas?",3],
+      ["Reajustes contratuais identificados e solicitados no prazo?",3],
+      ["Fluxo de caixa do contrato monitorado (entrada vs. saída)?",3],
+      ["Provisões de risco financeiro calculadas e registradas?",3]
+    ],
+    "Indicadores Financeiros": [
+      ["Margem operacional ≥ meta contratual?",3],
+      ["% de glosas ≤ 2% da receita mensal?",3],
+      ["Prazo médio de recebimento (PMR) dentro da meta?",3],
+      ["Custo por OS dentro do orçamento?",3]
+    ]
+  }},
+  "Operação": { peso: 0.12, grupos: {
+    "SLA e Qualidade": [
+      ["SLA contratual atendido (% ≥ meta)?",3],
+      ["Existe registro de não conformidades com tratamento?",3],
+      ["Taxa de retrabalho ≤ 5%?",3],
+      ["Qualidade dos serviços avaliada pelo cliente?",3],
+      ["Procedimentos técnicos (PTOs) disponíveis para serviços críticos?",3]
+    ],
+    "Produtividade Operacional": [
+      ["Produtividade dentro da meta (HH real vs. planejado)?",3],
+      ["Metas contratuais de desempenho atendidas?",3],
+      ["Ocorrências críticas registradas e tratadas?",3],
+      ["Existe plano de melhoria contínua operacional?",3],
+      ["Gargalos operacionais identificados e tratados?",3]
+    ],
+    "Satisfação do Cliente": [
+      ["Cliente satisfeito com a operação (NPS ≥ 0)?",3],
+      ["Reclamações formais do cliente respondidas no prazo?",3],
+      ["Indicadores atualizados e enviados ao cliente?",3],
+      ["Reuniões operacionais realizadas conforme rito?",3],
+      ["Existe ata assinada de todas as reuniões com o cliente?",3]
+    ],
+    "Manutenção Preventiva e Preditiva": [
+      ["PMOC (Plano de Manutenção Operação e Controle) atualizado?",3],
+      ["PCM (Plano de Controle de Manutenção) implantado?",3],
+      ["% preventivas executadas vs. programadas ≥ 90%?",3],
+      ["MTTR (Tempo médio de reparo) dentro da meta?",3],
+      ["MTBF (Tempo médio entre falhas) crescendo?",3],
+      ["Disponibilidade de sistemas críticos ≥ 98%?",3]
+    ]
+  }},
+  "SMS": { peso: 0.10, grupos: {
+    "Gestão de Pessoas e Capacitação SST": [
+      ["Treinamentos obrigatórios vigentes (100%)?",3],
+      ["ASOs vigentes para todos os colaboradores (100%)?",3],
+      ["Integrações pendentes de novos colaboradores?",3],
+      ["Profissionais com restrições médicas atuando em funções incompatíveis?",3],
+      ["Existe déficit de técnicos de segurança conforme NR-4?",3],
+      ["DDS (Diálogo Diário de Segurança) realizado todos os dias?",3]
+    ],
+    "Acidentes, Incidentes e Near Miss": [
+      ["Houve acidente nos últimos 30 dias?",3],
+      ["CAT emitida dentro do prazo legal (1º dia útil)?",3],
+      ["Investigação de acidentes concluída e ação corretiva implantada?",3],
+      ["Houve near miss (quase-acidentes) reportados e tratados?",3],
+      ["Taxa de frequência de acidentes (TF) abaixo da meta?",3],
+      ["Taxa de gravidade (TG) abaixo da meta?",3],
+      ["Há reincidências de desvios ou acidentes do mesmo tipo?",3]
+    ],
+    "Conformidade Legal (NRs e Legislação)": [
+      ["NR-5 (CIPA) — constituição e atividades em dia?",3],
+      ["NR-6 (EPI) — fornecimento, CA válido, treinamento e registro?",3],
+      ["NR-10 (Elétrica) — colaboradores habilitados e documentação?",3],
+      ["NR-12 (Máquinas) — proteções e documentação em dia?",3],
+      ["NR-17 (Ergonomia) — avaliação ergonômica realizada?",3],
+      ["NR-35 (Trabalho em Altura) — autorização, EPI e resgate?",3],
+      ["PGR (Programa de Gerenciamento de Riscos) atualizado?",3],
+      ["PCMSO (Programa de Controle Médico) em execução?",3]
+    ],
+    "Comportamento e Cultura de Segurança": [
+      ["Existem desvios comportamentais recorrentes registrados?",3],
+      ["Lideranças realizam inspeções de segurança ativamente?",3],
+      ["Cultura preventiva estabelecida (vs. reativa)?",3],
+      ["Há programa de reconhecimento por comportamento seguro?",3]
+    ],
+    "Equipamentos e Estruturas": [
+      ["Equipamentos com inspeção em dia (laudos e certificados)?",3],
+      ["EPCs (Equipamentos de Proteção Coletiva) adequados e funcionando?",3],
+      ["EPIs suficientes e com CA válido para todos os colaboradores?",3],
+      ["Ferramentas com manutenção e inspeção periódica?",3],
+      ["Áreas com risco não controlado identificadas e isoladas?",3]
+    ]
+  }},
+  "Governança": { peso: 0.08, grupos: {
+    "Rituais de Gestão": [
+      ["Reunião mensal de performance realizada com ata?",3],
+      ["Reunião semanal operacional realizada (rito semanal)?",3],
+      ["Flash diário de alinhamento realizado (≤ 15 min)?",3],
+      ["Reunião trimestral de revisão estratégica realizada?",3],
+      ["Reuniões possuem pauta, ata e follow-up de pendências?",3]
+    ],
+    "Indicadores e Plano de Ação": [
+      ["Indicadores atualizados e disponíveis (mínimo mensal)?",3],
+      ["Plano de ação atualizado com responsáveis e prazos?",3],
+      ["Pendências possuem responsáveis e prazo definidos?",3],
+      ["Existe roadmap de melhorias de médio e longo prazo?",3],
+      ["Ações concluídas são verificadas (evidência de fechamento)?",3]
+    ],
+    "Documentação e Rastreabilidade": [
+      ["Documentação do contrato controlada e acessível?",3],
+      ["Riscos do contrato monitorados e atualizados?",3],
+      ["Lições aprendidas registradas e compartilhadas?",3],
+      ["Auditorias internas realizadas (mínimo trimestral)?",3],
+      ["Não conformidades de auditoria tratadas no prazo?",3]
+    ],
+    "Visibilidade Executiva": [
+      ["Existe relatório executivo mensal para a liderança?",3],
+      ["Existe visão executiva (one-page) do contrato atualizada?",3],
+      ["Alta liderança tem visibilidade dos riscos críticos?",3],
+      ["Existe comunicação estruturada com o cliente (relatório/dashboard)?",3],
+      ["Histórico de performance documentado e acessível?",3]
+    ]
+  }},
+  "Riscos": { peso: 0.05, grupos: {
+    "Riscos de Pessoas": [
+      ["Existe déficit de efetivo?",3],
+      ["Existem funções críticas sem backup?",3],
+      ["Existem ASOs próximos do vencimento (< 30 dias)?",3],
+      ["Existem treinamentos obrigatórios vencendo?",3],
+      ["Turnover acima da meta (> 5%/mês)?",3],
+      ["Absenteísmo acima da meta (> 3,5%)?",3],
+      ["Há risco de greve ou paralisação?",3],
+      ["Há ações trabalhistas relevantes em aberto?",3],
+      ["Há dificuldade de recrutamento para postos críticos?",3],
+      ["Existem horas extras excessivas (> 10% do total)?",3]
+    ],
+    "Riscos de Suprimentos": [
+      ["Existem materiais críticos sem cobertura de estoque?",3],
+      ["Existem compras atrasadas comprometendo a operação?",3],
+      ["Existem fornecedores críticos sem alternativa homologada?",3],
+      ["Há contratos de fornecimento próximos do vencimento?",3],
+      ["Existem itens com lead time elevado (> 30 dias)?",3],
+      ["Existem itens importados com risco de atraso?",3]
+    ],
+    "Riscos de Almoxarifado": [
+      ["Existem rupturas de estoque de itens críticos?",3],
+      ["Existem materiais sem rastreabilidade no sistema?",3],
+      ["Acuracidade abaixo da meta (< 98%)?",3],
+      ["Há materiais obsoletos ocupando espaço?",3],
+      ["Há risco de perda ou deterioração de materiais?",3]
+    ],
+    "Riscos Financeiros": [
+      ["Existem glosas em aberto não contestadas?",3],
+      ["Existem medições pendentes (atrasadas)?",3],
+      ["Existem custos acima do orçamento sem justificativa?",3],
+      ["Existe risco de perda de margem no contrato?",3],
+      ["Existem pleitos não formalizados e com prazo se esgotando?",3],
+      ["Existem reajustes contratuais pendentes de solicitação?",3]
+    ],
+    "Riscos Contratuais e Legais": [
+      ["Existem cláusulas de penalidade próximas de serem acionadas?",3],
+      ["Há risco de rescisão contratual?",3],
+      ["Documentação contratual desatualizada ou incompleta?",3],
+      ["Existe risco de não conformidade com legislação aplicável?",3],
+      ["Há prazos contratuais críticos sem monitoramento?",3]
+    ]
+  }}
+};;
+
+// ── State ────────────────────────────────────────────────────────────────
+// ── SIGPC: dados persistidos no arquivo (backup embutido) ──
+const SIGPC_SEED = {
+  contratos:  [{"id": "cxbl1njow", "num": "5900.0131946.25.2", "cliente": "Petrobrás", "objeto": "Multisserviços em  áreas administrativas, locação de equipamentos e fornecimento de bens", "valor": "235899113,69", "resp": "Artur", "inicio": "2025-10-01", "fim": "2028-10-01", "tier": "Tier 1", "status": "Ativo", "local": "Brasília", "obs": ""}],
+  avaliacoes: [{"id": "ray016xa", "contratoId": "cxbl1njow", "mes": "2026-06", "resp": "", "pilares": {"Planejamento": {"Governança do Planejamento": [3, 3, 3, 5, 3, 3], "Controle e Desempenho": [3, 3, 3, 3, 3, 3, 3], "Indicadores de Performance": [3, 3, 3, 3, 3, 3, 3], "Integração Planejamento × Operação × Suprimentos": [3, 3, 3, 3]}, "Pessoas": {"Efetivo e Capacidade": [3, 3, 3, 3, 3], "Treinamento e Competências": [3, 3, 3, 3, 3, 3], "Engajamento e Clima": [3, 3, 3, 3, 3], "Indicadores de Pessoas": [3, 3, 3, 3]}, "Suprimentos": {"Processo de Compras": [3, 3, 3, 3, 3, 3], "Gestão de Fornecedores": [3, 3, 3, 3, 3], "Itens Críticos e Estratégicos": [3, 3, 3, 3, 3], "Indicadores de Suprimentos": [3, 3, 3, 3]}, "Almoxarifado": {"Controle de Estoque": [3, 3, 3, 3, 3, 3, 3], "Rastreabilidade e Qualidade": [3, 3, 3, 3, 3], "Layout e Organização": [3, 3, 3, 3], "Indicadores de Almoxarifado": [3, 3, 3, 3]}, "Financeiro": {"Receita e Margem": [3, 3, 3, 3, 3], "Medição e Faturamento": [3, 3, 3, 3, 3], "Controle de Custos": [3, 3, 3, 3, 3], "Indicadores Financeiros": [3, 3, 3, 3]}, "Operação": {"SLA e Qualidade": [3, 3, 3, 3, 3], "Produtividade Operacional": [3, 3, 3, 3, 3], "Satisfação do Cliente": [3, 3, 3, 3, 3], "Manutenção Preventiva e Preditiva": [3, 3, 3, 3, 3, 3]}, "SMS": {"Gestão de Pessoas e Capacitação SST": [3, 3, 3, 3, 3, 3], "Acidentes, Incidentes e Near Miss": [3, 3, 3, 3, 3, 3, 3], "Conformidade Legal (NRs e Legislação)": [3, 3, 3, 3, 3, 3, 3, 3], "Comportamento e Cultura de Segurança": [3, 3, 3, 3], "Equipamentos e Estruturas": [3, 3, 3, 3, 3]}, "Governança": {"Rituais de Gestão": [3, 3, 3, 3, 3], "Indicadores e Plano de Ação": [3, 3, 3, 3, 3], "Documentação e Rastreabilidade": [3, 3, 3, 3, 3], "Visibilidade Executiva": [3, 3, 3, 3, 3]}, "Riscos": {"Riscos de Pessoas": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "Riscos de Suprimentos": [3, 3, 3, 3, 3, 3], "Riscos de Almoxarifado": [3, 3, 3, 3, 3], "Riscos Financeiros": [3, 3, 3, 3, 3, 3], "Riscos Contratuais e Legais": [3, 3, 3, 3, 3]}}, "pilNotas": {"Planejamento": 3.0952380952380953, "Pessoas": 3, "Suprimentos": 3, "Almoxarifado": 3, "Financeiro": 3, "Operação": 3, "SMS": 3, "Governança": 3, "Riscos": 3}, "notaFinal": 3.0142857142857147, "timestamp": "2026-06-21T20:59:23.595Z"}],
+  planosAcao: [{"id": "qlzk8y0n", "key": "", "pilar": "Planejamento", "grupo": "Governança do Planejamento", "perg": "Existe planejamento mestre do contrato (macro)?", "acao": "1) criar fluxograma do planejamento (nascimento até o encerramento da ordem)", "ctId": "cxbl1njow", "resp": "Perla", "prazo": "2026-06-25", "prio": "Alta", "status": "Aberta", "obs": "", "createdAt": "2026-06-21T20:58:29.251Z"}, {"id": "bwo6wd2j", "key": "cxbl1njow|2026-06|Planejamento|Governança do Planejamento|4", "pilar": "Planejamento", "grupo": "Governança do Planejamento", "perg": "Existe programação de longo prazo (trimestral/anual)?", "acao": "Criar cronograma de 52 semanas", "ctId": "cxbl1njow", "resp": "Perla", "prazo": "2026-06-30", "prio": "Alta", "status": "Aberta", "obs": "", "createdAt": "2026-06-21T20:59:06.930Z"}]
+};
+let contratos  = [];
+let avaliacoes = [];
+let planosAcao = [];
+
+// ── Utils ────────────────────────────────────────────────────────────────
+const uid = () => Math.random().toString(36).slice(2,10);
+const gc = id => contratos.find(c=>c.id===id);
+const fmt = d => d ? new Date(d+'T12:00:00').toLocaleDateString('pt-BR') : '—';
+const fmtMes = m => { if(!m) return '—'; const [y,mo]=m.split('-'); const ms=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']; return `${ms[+mo-1]}/${y}`; };
+function semaforo(n){ if(n>=3) return {txt:'🟢 Bom',cls:'b-green',color:'var(--green)'}; if(n>=2) return {txt:'🟡 Atenção',cls:'b-warn',color:'var(--warn)'}; if(n>=1) return {txt:'🟠 Em risco',cls:'b-orange',color:'var(--orange)'}; return {txt:'🔴 Crítico',cls:'b-red',color:'var(--red)'}; }
+function pgClass(n){ if(n>=3) return 'g'; if(n>=2) return 'w'; if(n>=1) return 'o'; return 'r'; }
+function pgBarColor(n){ if(n>=3) return 'var(--green)'; if(n>=2) return 'var(--warn)'; if(n>=1) return 'var(--orange)'; return 'var(--red)'; }
+
+// Converts Sim/Parcial/Não response to numeric score
+function respToNum(v){ 
+  if(v==='sim')     return 3;
+  if(v==='parcial') return 2;
+  if(v==='nao')     return 0;
+  // Legacy numeric support (for old saved data)
+  const n = parseFloat(v);
+  if(!isNaN(n)) return n;
+  return 3; // default
+}
+
+function calcNotaGrupo(pilNome, gNome, notasMap) {
+  const def = PILARES_DEF[pilNome]; if(!def) return 0;
+  const perguntas = def.grupos[gNome]; if(!perguntas) return 0;
+  let sumApur=0, sumMax=0;
+  perguntas.forEach(([perg, peso], i) => {
+    sumApur += respToNum(notasMap?.[gNome]?.[i] ?? 'sim') * peso;
+    sumMax  += 3 * peso;
+  });
+  return sumMax > 0 ? (sumApur/sumMax)*3 : 0;
+}
+
+function calcNotaPilar(pilNome, notasMap) {
+  const def = PILARES_DEF[pilNome]; if(!def) return 0;
+  const grupos = Object.keys(def.grupos);
+  if(!grupos.length) return 0;
+  const soma = grupos.reduce((acc,g) => acc + calcNotaGrupo(pilNome,g,notasMap), 0);
+  return soma / grupos.length;
+}
+
+function calcNotaFinal(pilNotas) {
+  return Object.entries(PILARES_DEF).reduce((acc,[nome,def]) => acc+(pilNotas[nome]||0)*def.peso, 0);
+}
+
+// ── Nav ──────────────────────────────────────────────────────────────────
+function goPane(id, el) {
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pane-'+id).classList.add('on');
+  if(el) el.classList.add('on');
+  if(id==='dashboard') renderDash();
+  if(id==='avaliar') { populateAvSel(); buildPilares(); }
+  if(id==='historico') { populateHistSel(); populateHistMes(''); renderHistorico(); }
+  if(id==='contratos') renderContratos();
+  if(id==='cadastrar') renderCadList();
+  if(id==='planoacao') renderPA();
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────
+function renderDash() {
+  // populate selects
+  const dct = document.getElementById('dash-ct');
+  const dm  = document.getElementById('dash-mes');
+  const curCt = dct.value, curM = dm.value;
+  dct.innerHTML='<option value="">Todos os contratos</option>'+contratos.map(c=>`<option value="${c.id}"${c.id===curCt?' selected':''}>${c.cliente} — ${c.num.slice(0,20)}</option>`).join('');
+  const meses = [...new Set(avaliacoes.map(a=>a.mes))].sort().reverse();
+  dm.innerHTML='<option value="">Todos os meses</option>'+meses.map(m=>`<option value="${m}"${m===curM?' selected':''}>${fmtMes(m)}</option>`).join('');
+
+  let avs = avaliacoes.filter(a=>(!curCt||a.contratoId===curCt)&&(!curM||a.mes===curM));
+
+  // metrics
+  const totalAv = avs.length;
+  const avgNota = totalAv ? (avs.reduce((s,a)=>s+a.notaFinal,0)/totalAv) : 0;
+  const abaixo = avs.filter(a=>a.notaFinal<2).length;
+  const totalCt = new Set(avs.map(a=>a.contratoId)).size;
+
+  // PA metrics — filter by contract/month if selected, otherwise all
+  const paFiltrados = planosAcao.filter(p=>{
+    if(curCt && p.ctId !== curCt) return false;
+    // If month selected, only PAs whose key matches that month
+    if(curM && p.key && !p.key.includes('|'+curM+'|')) return false;
+    return true;
+  });
+  const paTotal     = paFiltrados.length;
+  const paAberta    = paFiltrados.filter(p=>p.status==='Aberta').length;
+  const paAndamento = paFiltrados.filter(p=>p.status==='Em andamento').length;
+  const paConcluida = paFiltrados.filter(p=>p.status==='Concluída').length;
+  const paPendentes = paAberta + paAndamento;  // abertas + em andamento
+  const taxaConclusao = paTotal > 0 ? Math.round((paConcluida / paTotal) * 100) : 0;
+  const txColor = taxaConclusao >= 75 ? 'var(--green)' : taxaConclusao >= 40 ? 'var(--warn)' : paTotal===0 ? 'var(--txt3)' : 'var(--red)';
+
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric">
+      <div class="m-lbl">Contratos avaliados</div>
+      <div class="m-val">${totalCt}</div>
+      <div class="m-sub">de ${contratos.length} na carteira</div>
+    </div>
+    <div class="metric">
+      <div class="m-lbl">Avaliações registradas</div>
+      <div class="m-val">${totalAv}</div>
+      <div class="m-sub">ciclos mensais</div>
+    </div>
+    <div class="metric">
+      <div class="m-lbl">Nota média geral</div>
+      <div class="m-val" style="color:${semaforo(avgNota).color}">${avgNota.toFixed(1)}</div>
+      <div class="m-sub">${semaforo(avgNota).txt}</div>
+    </div>
+    <div class="metric" style="cursor:pointer;border-color:${abaixo>0?'var(--red)':'var(--brd)'};transition:all .15s" onclick="openRiscosDrill(${JSON.stringify(curCt)},${JSON.stringify(curM)})" title="Clique para ver contratos em risco">
+      <div class="m-lbl">Contratos em risco ${abaixo>0?'⚠':''}</div>
+      <div class="m-val" style="color:${abaixo>0?'var(--red)':'var(--green)'}">${abaixo}</div>
+      <div class="m-sub" style="color:${abaixo>0?'var(--red)':'var(--txt3)'}">${abaixo>0?'🔍 clique para ver':'nota abaixo de 3,0'}</div>
+    </div>
+    <div class="metric" style="cursor:pointer;transition:all .15s" onclick="goPane('planoacao',document.querySelector('.sb-item[onclick*=planoacao]'))" title="Ver planos em aberto">
+      <div class="m-lbl">PAs em aberto ⚡</div>
+      <div class="m-val" style="color:${paPendentes>0?'var(--warn)':'var(--green)'}">${paPendentes}</div>
+      <div class="m-sub" style="color:var(--txt3)">${paAberta} abertas · ${paAndamento} andamento</div>
+    </div>
+    <div class="metric" style="cursor:pointer;transition:all .15s" onclick="goPane('planoacao',document.querySelector('.sb-item[onclick*=planoacao]'))" title="Ver planos concluídos">
+      <div class="m-lbl">PAs concluídas ✅</div>
+      <div class="m-val" style="color:var(--green)">${paConcluida}</div>
+      <div class="m-sub" style="color:var(--txt3)">de ${paTotal} total</div>
+    </div>
+    <div class="metric" style="cursor:pointer;transition:all .15s;position:relative;overflow:hidden" onclick="goPane('planoacao',document.querySelector('.sb-item[onclick*=planoacao]'))" title="Ver todos os planos de ação">
+      <div class="m-lbl">Taxa de conclusão</div>
+      <div class="m-val" style="color:${txColor}">${taxaConclusao}%</div>
+      <div class="m-sub" style="color:var(--txt3)">${paTotal===0?'nenhuma ação cadastrada':taxaConclusao>=75?'🟢 excelente':taxaConclusao>=40?'🟡 em progresso':'🔴 atenção necessária'}</div>
+      <div style="position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--bg4);border-radius:0 0 var(--r2) var(--r2)">
+        <div style="height:100%;width:${taxaConclusao}%;background:${txColor};border-radius:inherit;transition:width .5s"></div>
+      </div>
+    </div>
+  `;
+
+  if(!avs.length){document.getElementById('dash-table').innerHTML='<div class="empty">Nenhuma avaliação encontrada. Acesse "Avaliar Contrato" para registrar a primeira avaliação.</div>';return;}
+  document.getElementById('dash-table').innerHTML=`
+    <table><thead><tr>
+      <th>Contrato</th><th>Cliente</th><th>Mês</th><th>Nota Final</th><th>Saúde</th>
+      ${Object.keys(PILARES_DEF).map(p=>`<th style="font-size:10px">${p.slice(0,5)}.</th>`).join('')}
+      <th></th>
+    </tr></thead><tbody>
+    ${avs.sort((a,b)=>b.mes.localeCompare(a.mes)).map(av=>{
+      const ct=gc(av.contratoId)||{};
+      const sem=semaforo(av.notaFinal);
+      const pilNotas=Object.keys(PILARES_DEF).map(p=>{
+        const n=calcNotaPilar(p, av.pilares[p]?.grupos);
+        const s=semaforo(n);
+        return `<td style="text-align:center"><span style="font-size:16px" title="${p}: ${n.toFixed(1)}">${n>=4?'🟢':n>=3?'🟡':n>=2?'🟠':'🔴'}</span></td>`;
+      }).join('');
+      return `<tr>
+        <td style="font-family:monospace;font-size:11px">${ct.num||'—'}</td>
+        <td style="font-weight:500">${ct.cliente||'—'}</td>
+        <td>${fmtMes(av.mes)}</td>
+        <td style="font-weight:700;font-size:15px;color:${sem.color}">${av.notaFinal.toFixed(1)}</td>
+        <td><span class="badge ${sem.cls}">${sem.txt}</span></td>
+        ${pilNotas}
+        <td><button class="btn btn-sm" onclick='showDetAv("${av.id}")'>Ver</button></td>
+      </tr>`;
+    }).join('')}
+    </tbody></table>`;
+}
+
+// ── AVALIAR ──────────────────────────────────────────────────────────────
+function populateAvSel() {
+  const s = document.getElementById('av-ct');
+  const cur = s.value;
+  s.innerHTML='<option value="">Selecionar contrato...</option>'+contratos.map(c=>`<option value="${c.id}"${c.id===cur?' selected':''}>${c.cliente} — ${c.num.slice(0,22)}</option>`).join('');
+  if(!document.getElementById('av-mes').value) {
+    const now = new Date();
+    document.getElementById('av-mes').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  }
+}
+
+function onAvContratoChange() {
+  const ctId = document.getElementById('av-ct').value;
+  const mes = document.getElementById('av-mes').value;
+  if(ctId && mes) {
+    const existente = avaliacoes.find(a=>a.contratoId===ctId&&a.mes===mes);
+    if(existente) {
+      document.getElementById('av-alert').textContent = `⚠ Já existe avaliação para este contrato em ${fmtMes(mes)}. Salvar irá substituir.`;
+      carregarAvaliacao(existente);
+    } else {
+      document.getElementById('av-alert').textContent = '';
+      resetNotas();
+    }
+  }
+}
+
+let currentNotas = {}; // {pilar: {grupo: [notas]}}
+let currentObs = {};   // {pilar: {grupo: [obs]}}
+
+function resetNotas() {
+  currentNotas = {};
+  currentObs = {};
+  Object.entries(PILARES_DEF).forEach(([pil,def])=>{
+    currentNotas[pil]={};
+    currentObs[pil]={};
+    Object.entries(def.grupos).forEach(([g,pergs])=>{
+      currentNotas[pil][g]=pergs.map(()=>'sim');
+      currentObs[pil][g]=pergs.map(()=>'');
+    });
+  });
+  syncNotasToUI();
+  updateNotaFinal();
+}
+
+function carregarAvaliacao(av) {
+  currentNotas = JSON.parse(JSON.stringify(av.pilares));
+  // ensure all keys exist
+  Object.entries(PILARES_DEF).forEach(([pil,def])=>{
+    if(!currentNotas[pil]) currentNotas[pil]={grupos:{}};
+    Object.entries(def.grupos).forEach(([g,pergs])=>{
+      if(!currentNotas[pil].grupos) currentNotas[pil].grupos={};
+      if(!currentNotas[pil].grupos[g]) currentNotas[pil].grupos[g]=pergs.map(()=>3);
+    });
+  });
+  syncNotasToUI();
+  updateNotaFinal();
+}
+
+function buildAvPilarFilter() {
+  const bar = document.getElementById('av-pilar-filter');
+  if(!bar) return;
+  bar.innerHTML = `<button class="pf-btn on" onclick="filterAvPilar('',this)">Todos</button>`
+    + Object.keys(PILARES_DEF).map(p=>`<button class="pf-btn" onclick="filterAvPilar('${p}',this)">${p}</button>`).join('');
+}
+
+function filterAvPilar(pilNome, btn) {
+  document.querySelectorAll('#av-pilar-filter .pf-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#pilares-container .pil-card').forEach(card=>{
+    card.style.display = (!pilNome || card.dataset.pil===pilNome) ? 'block' : 'none';
+  });
+}
+
+function buildPilares() {
+  if(!Object.keys(currentNotas).length) resetNotas();
+  buildAvPilarFilter();
+  const container = document.getElementById('pilares-container');
+  const ctId = document.getElementById('av-ct')?.value || '';
+  const mes  = document.getElementById('av-mes')?.value || '';
+  container.innerHTML = Object.entries(PILARES_DEF).map(([pilNome, def]) => {
+    const gruposHTML = Object.entries(def.grupos).map(([gNome, perguntas]) => {
+      const perguntasHTML = perguntas.map(([perg, peso], i) => {
+        const nota = currentNotas[pilNome]?.[gNome]?.[i] ?? 3;
+        const paKey = ctId&&mes ? `${ctId}|${mes}|${pilNome}|${gNome}|${i}` : '';
+        const pergEsc = perg.replace(/'/g,"\\'");
+        const pasDaQ  = paKey ? planosAcao.filter(p=>p.key===paKey) : [];
+        const paExists = pasDaQ.length > 0;
+        const rawVal  = currentNotas[pilNome]?.[gNome]?.[i] ?? 'sim';
+        // Legacy: if stored as number, convert to string
+        const respVal = (typeof rawVal === 'number')
+          ? (rawVal >= 3 ? 'sim' : rawVal >= 2 ? 'parcial' : 'nao')
+          : String(rawVal).toLowerCase();
+        const notaNum = respToNum(respVal);
+        // On 0-3 scale: Sim=3 (ok), Parcial=2 or Não=0 needs PA
+        const criarBtn = notaNum < 3
+          ? `<button class="pa-btn ${paExists?'pa-btn-exists':'pa-btn-open'}" onclick="openPAFromQ('${paKey}','${pilNome}','${gNome}','${pergEsc}','${respVal}')" title="${paExists?'Editar plano de ação':'Criar plano de ação'}">${paExists?'📋 PA':'⚠ Criar PA'}</button>`
+          : `<span style="font-size:10px;color:var(--green);white-space:nowrap;min-width:64px;text-align:center">✓ ok</span>`;
+        const verBtn = pasDaQ.length > 0
+          ? `<button class="pa-btn pa-btn-info" onclick="openPAsListModal('${paKey}','${pergEsc}')" title="Ver todos os planos desta pergunta">👁 ${pasDaQ.length} PA${pasDaQ.length>1?'s':''}</button>`
+          : '';
+        return `<div class="pq-row">
+          <div class="pq-txt">${perg}</div>
+          <span class="pq-peso">peso ${peso}</span>
+          <div style="display:flex;gap:4px;flex-shrink:0">${criarBtn}${verBtn}</div>
+          <select class="nota-sel" data-v="${respVal}" data-pil="${pilNome}" data-grp="${gNome}" data-idx="${i}" onchange="onNotaChange(this)">
+            <option value="sim"  ${respVal==='sim'   ? 'selected':''}>✅ Sim</option>
+            <option value="parcial" ${respVal==='parcial'?'selected':''}>⚠️ Parcial</option>
+            <option value="nao"  ${respVal==='nao'   ? 'selected':''}>❌ Não</option>
+          </select>
+        </div>`;
+      }).join('');
+      return `<div class="pilar-group">
+        <div class="pg-hdr" onclick="toggleGrupo('${pilNome}','${gNome}')">
+          <span>${gNome}</span>
+          <span id="sub-${pilNome}-${gNome.replace(/\s/g,'_')}" style="font-size:12px;opacity:.85"></span>
+        </div>
+        <div class="pg-body open" id="pgb-${pilNome}-${gNome.replace(/\s/g,'_')}">${perguntasHTML}</div>
+      </div>`;
+    }).join('');
+    return `<div class="card pil-card" style="margin-bottom:10px" data-pil="${pilNome}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div>
+          <div style="font-size:14px;font-weight:600">${pilNome}</div>
+          <div style="font-size:11px;color:var(--txt3)">Peso: ${(def.peso*100).toFixed(0)}%</div>
+        </div>
+        <div id="nota-pilar-${pilNome}" style="font-size:24px;font-weight:700;color:var(--orange)"></div>
+      </div>
+      ${gruposHTML}
+    </div>`;
+  }).join('');
+  updateAllSubtotals();
+  updateNotaFinal();
+}
+
+function toggleGrupo(pil, grp) {
+  const id = `pgb-${pil}-${grp.replace(/\s/g,'_')}`;
+  const el = document.getElementById(id);
+  if(el) el.classList.toggle('open');
+}
+
+function onNotaChange(sel) {
+  const pil = sel.dataset.pil, grp = sel.dataset.grp, idx = +sel.dataset.idx;
+  if(!currentNotas[pil]) currentNotas[pil]={};
+  if(!currentNotas[pil][grp]) currentNotas[pil][grp]=[];
+  currentNotas[pil][grp][idx] = sel.value; // store string: 'sim'/'parcial'/'nao'
+  sel.dataset.v = sel.value;               // update color attribute
+  updateSubtotal(pil, grp);
+  updateNotaPilar(pil);
+  updateNotaFinal();
+  // refresh PA buttons (nota may have crossed threshold)
+  const ctId = document.getElementById('av-ct')?.value||'';
+  const mes  = document.getElementById('av-mes')?.value||'';
+  if(ctId && mes) refreshPAButtons(pil, grp, idx, sel.value, ctId, mes);
+}
+
+function refreshPAButtons(pil, grp, idx, respVal, ctId, mes) {
+  const paKey = `${ctId}|${mes}|${pil}|${grp}|${idx}`;
+  const pasDaQ = planosAcao.filter(p=>p.key===paKey);
+  const notaNum  = respToNum(respVal);
+  const notaNorm = notaNum / 3 * 5;
+  const row = document.querySelector(`.nota-sel[data-pil="${pil}"][data-grp="${grp}"][data-idx="${idx}"]`)?.closest('.pq-row');
+  if(!row) return;
+  const btnWrap = row.querySelector('div[style*="display:flex"]');
+  if(!btnWrap) return;
+  const pergEsc = row.querySelector('.pq-txt')?.textContent?.replace(/'/g,"\'") || '';
+  if(notaNum < 3){
+    const paExists = pasDaQ.length > 0;
+    btnWrap.innerHTML = `<button class="pa-btn ${paExists?'pa-btn-exists':'pa-btn-open'}" onclick="openPAFromQ('${paKey}','${pil}','${grp}','${pergEsc}','${respVal}')">${paExists?'📋 PA':'⚠ Criar PA'}</button>`
+      + (pasDaQ.length>0?`<button class="pa-btn pa-btn-info" onclick="openPAsListModal('${paKey}','${pergEsc}')">👁 ${pasDaQ.length} PA${pasDaQ.length>1?'s':''}</button>`:'');
+  } else {
+    btnWrap.innerHTML = '<span style="font-size:10px;color:var(--green);white-space:nowrap;min-width:64px;text-align:center">✓ ok</span>'
+      + (pasDaQ.length>0?`<button class="pa-btn pa-btn-info" onclick="openPAsListModal('${paKey}','${pergEsc}')">👁 ${pasDaQ.length} PA${pasDaQ.length>1?'s':''}</button>`:'');
+  }
+}
+
+function updateSubtotal(pil, grp) {
+  const def = PILARES_DEF[pil];
+  if(!def) return;
+  const pergs = def.grupos[grp];
+  if(!pergs) return;
+  let sumApur=0, sumMax=0;
+  pergs.forEach(([,peso],i)=>{
+    const raw  = currentNotas[pil]?.[grp]?.[i] ?? 'sim';
+    const n    = respToNum(raw);
+    sumApur += n*peso;
+    sumMax  += 3*peso;
+  });
+  const nota = sumMax>0 ? (sumApur/sumMax)*3 : 0;
+  const el = document.getElementById(`sub-${pil}-${grp.replace(/\s/g,'_')}`);
+  if(el) el.textContent = nota.toFixed(2)+'/3';
+}
+
+function updateNotaPilar(pil) {
+  const nota = calcNotaPilar(pil, currentNotas[pil]);
+  const el = document.getElementById(`nota-pilar-${pil}`);
+  if(el) { el.textContent = nota.toFixed(1); el.style.color = semaforo(nota).color; }
+}
+
+function updateAllSubtotals() {
+  Object.entries(PILARES_DEF).forEach(([pil,def])=>{
+    Object.keys(def.grupos).forEach(grp=>{
+      updateSubtotal(pil,grp);
+    });
+    updateNotaPilar(pil);
+  });
+}
+
+function syncNotasToUI() {
+  document.querySelectorAll('.nota-sel').forEach(sel=>{
+    const pil=sel.dataset.pil,grp=sel.dataset.grp,idx=+sel.dataset.idx;
+    let raw=currentNotas[pil]?.[grp]?.[idx]??'sim';
+    // legacy numeric
+    if(typeof raw==='number') raw = raw>=3?'sim':raw>=2?'parcial':'nao';
+    sel.value=raw; sel.dataset.v=raw;
+  });
+}
+
+function updateNotaFinal() {
+  const pilNotas={};
+  Object.keys(PILARES_DEF).forEach(p=>{ pilNotas[p]=calcNotaPilar(p, currentNotas[p]); });
+  const nf = calcNotaFinal(pilNotas);
+  const sem = semaforo(nf);
+  document.getElementById('nf-nota').textContent = nf.toFixed(1);
+  document.getElementById('nf-semaforo').textContent = sem.txt;
+  document.getElementById('nota-final-bar').style.background = nf>=4?'var(--green)':nf>=3?'var(--warn)':nf>=2?'var(--orange)':'var(--red)';
+}
+
+function salvarAvaliacao() {
+  const ctId = document.getElementById('av-ct').value;
+  const mes  = document.getElementById('av-mes').value;
+  const resp = document.getElementById('av-resp').value;
+  if(!ctId||!mes){alert('Selecione o contrato e o mês.');return;}
+  // Remove existente se houver
+  avaliacoes = avaliacoes.filter(a=>!(a.contratoId===ctId&&a.mes===mes));
+  const pilNotas={};
+  Object.keys(PILARES_DEF).forEach(p=>{ pilNotas[p]=calcNotaPilar(p, currentNotas[p]); });
+  const nf = calcNotaFinal(pilNotas);
+  avaliacoes.push({
+    id: uid(),
+    contratoId: ctId,
+    mes,
+    resp,
+    pilares: JSON.parse(JSON.stringify(currentNotas)),
+    pilNotas,
+    notaFinal: nf,
+    timestamp: new Date().toISOString()
+  });
+  localStorage.setItem('sigpc_avaliacoes', JSON.stringify(avaliacoes));
+  document.getElementById('av-alert').textContent = `✓ Avaliação de ${fmtMes(mes)} salva com sucesso!`;
+  document.getElementById('av-alert').style.color='var(--green)';
+  setTimeout(()=>{document.getElementById('av-alert').style.color='var(--warn)';document.getElementById('av-alert').textContent='';},3000);
+}
+
+// ── HISTÓRICO ─────────────────────────────────────────────────────────────
+function populateHistSel() {
+  const s=document.getElementById('hist-ct');
+  const cur=s.value;
+  s.innerHTML='<option value="">Selecionar contrato...</option>'+contratos.map(c=>`<option value="${c.id}"${c.id===cur?' selected':''}>${c.cliente} — ${c.num.slice(0,22)}</option>`).join('');
+}
+
+function populateHistMes(ctId) {
+  const sm = document.getElementById('hist-mes');
+  if(!sm) return;
+  const cur = sm.value;
+  const meses = [...new Set(avaliacoes.filter(a=>!ctId||a.contratoId===ctId).map(a=>a.mes))].sort().reverse();
+  sm.innerHTML='<option value="">Todos os meses</option>'+meses.map(m=>`<option value="${m}"${m===cur?' selected':''}>${fmtMes(m)}</option>`).join('');
+}
+
+function renderHistorico() {
+  const ctId = document.getElementById('hist-ct').value;
+  const mesSel = (document.getElementById('hist-mes')||{}).value || '';
+  populateHistMes(ctId);
+
+  if(!ctId){document.getElementById('hist-content').innerHTML='<div class="card"><div class="empty">Selecione um contrato para ver o histórico.</div></div>';return;}
+
+  const allAvs = avaliacoes.filter(a=>a.contratoId===ctId).sort((a,b)=>a.mes.localeCompare(b.mes));
+  if(!allAvs.length){document.getElementById('hist-content').innerHTML='<div class="card"><div class="empty">Nenhuma avaliação registrada para este contrato.</div></div>';return;}
+
+  // Avaliação de referência para o grid de cards (mês selecionado ou última)
+  const refAv = mesSel ? (allAvs.find(a=>a.mes===mesSel)||allAvs[allAvs.length-1]) : allAvs[allAvs.length-1];
+
+  const pilGrid = Object.keys(PILARES_DEF).map(p=>{
+    const n = calcNotaPilar(p, refAv.pilares[p]);
+    const pct=(n/5*100).toFixed(0);
+    return `<div class="pg-card ${pgClass(n)}" onclick='openDrill("${refAv.id}","${p}")' title="Clique para ver o checklist de ${p}">
+      <div class="pg-nome">${p}</div>
+      <div class="pg-nota" style="color:${pgBarColor(n)}">${n.toFixed(1)}</div>
+      <div class="pg-bar"><div class="pg-bar-fill" style="width:${pct}%;background:${pgBarColor(n)}"></div></div>
+      <div style="font-size:10px;color:var(--txt3);margin-top:5px;opacity:.7">🔍 clique para detalhar</div>
+    </div>`;
+  }).join('');
+
+  // Tabela de evolução (todos os meses)
+  const thead = `<tr><th>Mês</th>${Object.keys(PILARES_DEF).map(p=>`<th>${p.slice(0,6)}.</th>`).join('')}<th>Geral</th><th>Saúde</th></tr>`;
+  const tbody = allAvs.map((av,idx)=>{
+    const prev = idx>0?allAvs[idx-1]:null;
+    const trend = prev?(av.notaFinal>prev.notaFinal?'▲':av.notaFinal<prev.notaFinal?'▼':'—'):'—';
+    const tclass = trend==='▲'?'trend-up':trend==='▼'?'trend-dn':'trend-eq';
+    const isRef = av.mes===refAv.mes;
+    const cols = Object.keys(PILARES_DEF).map(p=>{
+      const n=calcNotaPilar(p, av.pilares[p]);
+      return `<td style="text-align:center"><span class="nota-drill" style="color:${pgBarColor(n)};font-weight:700" onclick='openDrill("${av.id}","${p}")' title="Ver checklist de ${p} — ${fmtMes(av.mes)}">${n.toFixed(1)}</span></td>`;
+    }).join('');
+    const sem=semaforo(av.notaFinal);
+    return `<tr style="${isRef?'background:var(--orange-bg)':''}">
+      <td style="font-weight:${isRef?'700':'500'}">${fmtMes(av.mes)}${isRef?' ◀':''}</td>
+      ${cols}
+      <td style="font-weight:700;color:${sem.color}">${av.notaFinal.toFixed(1)} <span class="${tclass}" style="font-size:11px">${trend}</span></td>
+      <td><span class="badge ${sem.cls}">${sem.txt}</span></td>
+    </tr>`;
+  }).join('');
+
+  // Chart data
+  const chartLabels = JSON.stringify(allAvs.map(a=>fmtMes(a.mes)));
+  const chartGeral  = JSON.stringify(allAvs.map(a=>+a.notaFinal.toFixed(2)));
+  const pilColors   = ['#185FA5','#3B6D11','#D56800','#854F0B','#A32D2D','#5B2D8E','#C8860A','#2D7A6B','#7A3B6D'];
+  const pilCharts   = JSON.stringify(Object.keys(PILARES_DEF).map((p,i)=>({
+    nome: p,
+    color: pilColors[i % pilColors.length],
+    data: allAvs.map(a=>+calcNotaPilar(p, a.pilares[p]).toFixed(2))
+  })));
+
+  document.getElementById('hist-content').innerHTML=`
+    <div class="card">
+      <div class="sh">Avaliação de referência — ${fmtMes(refAv.mes)}</div>
+      <div class="pilar-grid">${pilGrid}</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div class="sh" style="margin-bottom:0">Curva de evolução — Notas por mês</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="chart-legend"></div>
+      </div>
+      <canvas id="evolChart" style="width:100%;display:block" height="300"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="sh">Evolução mensal detalhada</div>
+      <div class="tbl-wrap"><table><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
+    </div>`;
+
+  // Draw chart — defer to next frame so canvas has correct layout width
+  const _cl = JSON.parse(chartLabels), _cg = JSON.parse(chartGeral), _cp = JSON.parse(pilCharts);
+  requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ drawEvolChart(_cl,_cg,_cp); }); });
+}
+
+function drawEvolChart(labels, geral, pilares) {
+  _lastChartData = [labels, geral, pilares];
+  const canvas = document.getElementById('evolChart');
+  if(!canvas) return;
+  // clientWidth is correct after rAF double-defer
+  const W = canvas.clientWidth || canvas.parentElement.clientWidth || 900;
+  const H = 300;
+  canvas.width  = W;
+  canvas.height = H;
+
+  const ctx = canvas.getContext('2d');
+  const PAD = {top:28, right:56, bottom:44, left:44};
+  const cW  = W - PAD.left - PAD.right;
+  const cH  = H - PAD.top  - PAD.bottom;
+  const n   = labels.length;
+  const isDark    = window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const txtColor  = isDark ? '#9E9B94' : '#5C5A55';
+  const gridColor = isDark ? '#3A3835' : '#DDD9D3';
+  const bg2       = isDark ? '#232320' : '#FFFFFF';
+
+  ctx.clearRect(0,0,W,H);
+
+  // Y grid 0–5
+  for(let v=0; v<=5; v++){
+    const y = PAD.top + cH - (v/5)*cH;
+    ctx.strokeStyle = v===4 ? '#D56800' : gridColor;
+    ctx.lineWidth   = v===4 ? 1.2 : 0.5;
+    ctx.setLineDash(v===4 ? [6,4] : []);
+    ctx.beginPath(); ctx.moveTo(PAD.left,y); ctx.lineTo(PAD.left+cW,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle   = v===4 ? '#D56800' : txtColor;
+    ctx.font        = `${v===4?'600 ':' '}10px -apple-system,sans-serif`;
+    ctx.textAlign   = 'right';
+    ctx.fillText(v, PAD.left-7, y+3.5);
+    if(v===4){ctx.font='9px sans-serif';ctx.textAlign='left';ctx.fillText('meta',PAD.left+cW+5,y+3.5);}
+  }
+
+  const xOf = i => PAD.left + (n<2 ? cW/2 : (i/(n-1))*cW);
+  const yOf = v => PAD.top  + cH - (Math.min(Math.max(+v,0),5)/5)*cH;
+
+  if(n < 2){
+    pilares.forEach(p=>{ctx.beginPath();ctx.arc(xOf(0),yOf(p.data[0]),4,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();});
+    ctx.beginPath();ctx.arc(xOf(0),yOf(geral[0]),7,0,Math.PI*2);ctx.fillStyle='#D56800';ctx.fill();
+    ctx.fillStyle=txtColor;ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText(labels[0],xOf(0),H-10);
+    buildChartLegend(pilares);return;
+  }
+
+  // Pilar lines — solid, no dash
+  pilares.forEach(p=>{
+    ctx.beginPath();
+    ctx.strokeStyle=p.color; ctx.lineWidth=2; ctx.setLineDash([]);
+    p.data.forEach((v,i)=>{ i===0?ctx.moveTo(xOf(i),yOf(v)):ctx.lineTo(xOf(i),yOf(v)); });
+    ctx.stroke();
+    p.data.forEach((v,i)=>{
+      ctx.beginPath();ctx.arc(xOf(i),yOf(v),3.5,0,Math.PI*2);
+      ctx.fillStyle=p.color;ctx.fill();
+      ctx.strokeStyle=bg2;ctx.lineWidth=1;ctx.stroke();
+    });
+  });
+
+  // Geral line — bold orange on top
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.strokeStyle='#D56800'; ctx.lineWidth=3.5;
+  geral.forEach((v,i)=>{ i===0?ctx.moveTo(xOf(i),yOf(v)):ctx.lineTo(xOf(i),yOf(v)); });
+  ctx.stroke();
+
+  geral.forEach((v,i)=>{
+    const x=xOf(i),y=yOf(v);
+    ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle='#D56800';ctx.fill();
+    ctx.strokeStyle=bg2;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#D56800';ctx.font='bold 11px -apple-system,sans-serif';ctx.textAlign='center';
+    ctx.fillText(v.toFixed(1),x,y-12);
+  });
+
+  // X labels
+  ctx.fillStyle=txtColor;ctx.font='10px -apple-system,sans-serif';ctx.textAlign='center';
+  labels.forEach((l,i)=>ctx.fillText(l,xOf(i),H-10));
+
+  buildChartLegend(pilares);
+}
+
+function buildChartLegend(pilares) {
+  const el = document.getElementById('chart-legend');
+  if(!el) return;
+  el.style.flexWrap = 'wrap';
+  el.style.rowGap = '4px';
+  el.innerHTML = `<span style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#D56800"><span style="width:22px;height:3px;background:#D56800;display:inline-block;border-radius:2px"></span>Geral</span>`
+    + pilares.map(p=>`<span style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:${p.color}"><span style="width:16px;height:2.5px;background:${p.color};display:inline-block;border-radius:2px"></span>${p.nome}</span>`).join('');
+}
+
+// ── CONTRATOS ────────────────────────────────────────────────────────────
+function renderContratos() {
+  const q=(document.getElementById('ct-q').value||'').toLowerCase();
+  const tier=document.getElementById('ct-tier').value;
+  const st=document.getElementById('ct-status').value;
+  const list=contratos.filter(c=>(!q||(c.cliente+c.num+c.objeto).toLowerCase().includes(q))&&(!tier||c.tier===tier)&&(!st||c.status===st));
+  const sbadge=s=>{const m={Ativo:'b-green','Em alerta':'b-warn',Crítico:'b-red',Encerrado:'b-sec'};return`<span class="badge ${m[s]||'b-sec'}">${s}</span>`;};
+  const tbadge=t=>{const m={'Tier 1':'b-red','Tier 2':'b-warn','Tier 3':'b-green'};return`<span class="badge ${m[t]||'b-sec'}">${t}</span>`;};
+  if(!list.length){document.getElementById('ct-table').innerHTML='<div class="empty">Nenhum contrato encontrado.</div>';return;}
+  const totalAvs = id => avaliacoes.filter(a=>a.contratoId===id).length;
+  const lastNota = id => { const avs=avaliacoes.filter(a=>a.contratoId===id).sort((a,b)=>b.mes.localeCompare(a.mes)); return avs.length?avs[0].notaFinal:null; };
+  document.getElementById('ct-table').innerHTML=`<table><thead><tr><th>Nº</th><th>Cliente</th><th>Tier</th><th>Status</th><th>Última nota</th><th>Avaliações</th><th>Término</th><th></th></tr></thead><tbody>
+    ${list.map(c=>{
+      const ln=lastNota(c.id);
+      return `<tr>
+        <td style="font-family:monospace;font-size:11px">${c.num}</td>
+        <td style="font-weight:500">${c.cliente}</td>
+        <td>${tbadge(c.tier)}</td><td>${sbadge(c.status)}</td>
+        <td>${ln!==null?`<span style="font-weight:700;color:${semaforo(ln).color}">${ln.toFixed(1)}</span> ${semaforo(ln).txt}`:'<span style="color:var(--txt3)">—</span>'}</td>
+        <td style="text-align:center">${totalAvs(c.id)}</td>
+        <td style="font-size:11px">${fmt(c.fim)}</td>
+        <td><button class="btn btn-sm btn-danger" onclick='delContrato("${c.id}")'>✕</button></td>
+      </tr>`;}).join('')}
+  </tbody></table>`;
+}
+
+function delContrato(id){if(confirm('Excluir contrato e todas as avaliações vinculadas?')){contratos=contratos.filter(c=>c.id!==id);avaliacoes=avaliacoes.filter(a=>a.contratoId!==id);save();renderContratos();}}
+
+// ── CADASTRAR ────────────────────────────────────────────────────────────
+function salvarContrato() {
+  const num=document.getElementById('f-num').value.trim();
+  const cliente=document.getElementById('f-cliente').value.trim();
+  if(!num||!cliente){document.getElementById('f-msg').style.color='var(--red)';document.getElementById('f-msg').textContent='Preencha número e cliente.';return;}
+  contratos.push({id:'c'+uid(),num,cliente,objeto:document.getElementById('f-objeto').value,valor:document.getElementById('f-valor').value,resp:document.getElementById('f-resp').value,inicio:document.getElementById('f-inicio').value,fim:document.getElementById('f-fim').value,tier:document.getElementById('f-tier').value,status:document.getElementById('f-status').value,local:document.getElementById('f-local').value,obs:document.getElementById('f-obs').value});
+  save(); clearContrato();
+  document.getElementById('f-msg').style.color='var(--green)';
+  document.getElementById('f-msg').textContent='Contrato salvo!';
+  setTimeout(()=>document.getElementById('f-msg').textContent='',2500);
+  renderCadList();
+}
+function clearContrato(){['f-num','f-cliente','f-objeto','f-valor','f-resp','f-inicio','f-fim','f-local','f-obs'].forEach(id=>document.getElementById(id).value='');document.getElementById('f-tier').value='Tier 1';document.getElementById('f-status').value='Ativo';}
+function renderCadList(){
+  const el=document.getElementById('cad-list');
+  if(!contratos.length){el.innerHTML='<div class="empty">Nenhum contrato.</div>';return;}
+  el.innerHTML=contratos.map(c=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--brd)">
+    <div style="width:32px;height:32px;border-radius:50%;background:var(--orange-bg);color:var(--orange-dk);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">${c.cliente.slice(0,2).toUpperCase()}</div>
+    <div style="flex:1"><div style="font-weight:500;font-size:13px">${c.cliente}</div><div style="font-size:11px;color:var(--txt3)">${c.num}</div></div>
+    <button class="btn btn-sm btn-danger" onclick='delContrato("${c.id}")'>✕</button>
+  </div>`).join('');
+}
+
+// ── DETALHE AVALIAÇÃO ─────────────────────────────────────────────────────
+function showDetAv(id) {
+  const av=avaliacoes.find(a=>a.id===id); if(!av) return;
+  const ct=gc(av.contratoId)||{};
+  const pilGrid=Object.keys(PILARES_DEF).map(p=>{
+    const n=calcNotaPilar(p, av.pilares[p]);
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:.5px solid var(--brd)">
+      <span style="font-size:12px;font-weight:500">${p}</span>
+      <span style="font-weight:700;color:${semaforo(n).color}">${n.toFixed(1)} <span class="badge ${semaforo(n).cls}" style="font-size:10px">${semaforo(n).txt}</span></span>
+    </div>`;
+  }).join('');
+  const sem=semaforo(av.notaFinal);
+  document.getElementById('det-box').innerHTML=`
+    <div class="mh"><span class="mt">${ct.cliente||'—'} — ${fmtMes(av.mes)}</span><button class="btn btn-sm" onclick="closeDet()">✕</button></div>
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <div style="flex:1;background:var(--bg3);border-radius:var(--r);padding:10px 12px"><div style="font-size:11px;color:var(--txt3);margin-bottom:3px">Nota final</div><div style="font-size:28px;font-weight:700;color:${sem.color}">${av.notaFinal.toFixed(2)}</div></div>
+      <div style="flex:1;background:var(--bg3);border-radius:var(--r);padding:10px 12px"><div style="font-size:11px;color:var(--txt3);margin-bottom:3px">Diagnóstico</div><div style="font-size:14px;font-weight:600;margin-top:4px">${sem.txt}</div></div>
+      <div style="flex:1;background:var(--bg3);border-radius:var(--r);padding:10px 12px"><div style="font-size:11px;color:var(--txt3);margin-bottom:3px">Responsável</div><div style="font-size:13px;font-weight:500;margin-top:4px">${av.resp||'—'}</div></div>
+    </div>
+    <div style="font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Pilares</div>
+    ${pilGrid}
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn" onclick="closeDet()">Fechar</button>
+      <button class="btn btn-primary" onclick="closeDet();editAv('${id}')">Editar avaliação</button>
+      <button class="btn btn-danger" onclick="closeDet();delAv('${id}')">Excluir</button>
+    </div>`;
+  document.getElementById('det-ov').classList.add('open');
+}
+function closeDet(){document.getElementById('det-ov').classList.remove('open');}
+document.getElementById('det-ov').addEventListener('click',e=>{if(e.target===document.getElementById('det-ov'))closeDet();});
+
+function delAv(id){if(confirm('Excluir esta avaliação?')){avaliacoes=avaliacoes.filter(a=>a.id!==id);save();renderDash();}}
+function editAv(id){
+  const av=avaliacoes.find(a=>a.id===id);if(!av)return;
+  goPane('avaliar',document.querySelector('.sb-item:nth-child(3)'));
+  setTimeout(()=>{
+    document.getElementById('av-ct').value=av.contratoId;
+    document.getElementById('av-mes').value=av.mes;
+    document.getElementById('av-resp').value=av.resp||'';
+    currentNotas=JSON.parse(JSON.stringify(av.pilares));
+    buildPilares();
+    document.getElementById('av-alert').textContent=`Editando avaliação de ${fmtMes(av.mes)} — salvar irá substituir.`;
+    document.getElementById('av-alert').style.color='var(--warn)';
+  },100);
+}
+
+// ── SAVE / LOAD / EXPORT ──────────────────────────────────────────────────
+function save(){
+  try{
+    localStorage.setItem('sigpc_contratos',   JSON.stringify(contratos));
+    localStorage.setItem('sigpc_avaliacoes',  JSON.stringify(avaliacoes));
+    localStorage.setItem('sigpc_planos',      JSON.stringify(planosAcao));
+    const seedVer = typeof SIGPC_SEED !== 'undefined' ? JSON.stringify(SIGPC_SEED).length : 0;
+    localStorage.setItem('sigpc_seed_version', seedVer);
+    updatePABadge();
+    showSaveIndicator();
+  }catch(e){
+    console.error('save() failed:', e);
+    if(e.name === 'QuotaExceededError'){
+      alert('⚠ Armazenamento cheio! Use "Exportar dados" para fazer um backup e libere espaço no navegador.');
+    } else {
+      alert('⚠ Erro ao salvar: ' + e.message);
+    }
+  }
+}
+
+function showSaveIndicator(){
+  let ind = document.getElementById('save-ind');
+  if(!ind){
+    ind = document.createElement('div');
+    ind.id = 'save-ind';
+    ind.style.cssText = 'position:fixed;bottom:16px;right:16px;background:#3B6D11;color:#fff;font-size:12px;font-weight:600;padding:8px 16px;border-radius:20px;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 2px 12px rgba(0,0,0,.3)';
+    document.body.appendChild(ind);
+  }
+  ind.textContent = '✓ Salvo';
+  ind.style.opacity = '1';
+  clearTimeout(ind._t);
+  ind._t = setTimeout(()=>{ ind.style.opacity='0'; }, 2000);
+}
+function loadData(){
+  // Strategy: localStorage is primary storage.
+  // SIGPC_SEED (embedded in file) is the fallback when localStorage is empty or lost.
+  // This means data survives: browser cache clears, new browser, incognito, different OS.
+  try{
+    const lsC = localStorage.getItem('sigpc_contratos');
+    const lsA = localStorage.getItem('sigpc_avaliacoes');
+    const lsP = localStorage.getItem('sigpc_planos');
+    const lsVer = localStorage.getItem('sigpc_seed_version');
+    const seedVer = typeof SIGPC_SEED !== 'undefined' ? JSON.stringify(SIGPC_SEED).length : 0;
+
+    if(lsC && lsVer == seedVer){
+      // localStorage has data AND was saved from this same file version — use it
+      contratos  = JSON.parse(lsC);
+      avaliacoes = JSON.parse(lsA || '[]');
+      planosAcao = JSON.parse(lsP || '[]');
+    } else if(lsC && !lsVer){
+      // localStorage has data but no version marker — keep it (old behavior)
+      contratos  = JSON.parse(lsC);
+      avaliacoes = JSON.parse(lsA || '[]');
+      planosAcao = JSON.parse(lsP || '[]');
+    } else {
+      // localStorage empty or new file — load from embedded SEED
+      contratos  = typeof SIGPC_SEED !== 'undefined' ? JSON.parse(JSON.stringify(SIGPC_SEED.contratos))  : [];
+      avaliacoes = typeof SIGPC_SEED !== 'undefined' ? JSON.parse(JSON.stringify(SIGPC_SEED.avaliacoes)) : [];
+      planosAcao = typeof SIGPC_SEED !== 'undefined' ? JSON.parse(JSON.stringify(SIGPC_SEED.planosAcao)) : [];
+      // Immediately persist to localStorage
+      localStorage.setItem('sigpc_contratos',   JSON.stringify(contratos));
+      localStorage.setItem('sigpc_avaliacoes',  JSON.stringify(avaliacoes));
+      localStorage.setItem('sigpc_planos',      JSON.stringify(planosAcao));
+      localStorage.setItem('sigpc_seed_version', seedVer);
+    }
+  }catch(e){
+    console.error('loadData error:', e);
+    // Last resort: use seed
+    if(typeof SIGPC_SEED !== 'undefined'){
+      contratos  = JSON.parse(JSON.stringify(SIGPC_SEED.contratos));
+      avaliacoes = JSON.parse(JSON.stringify(SIGPC_SEED.avaliacoes));
+      planosAcao = JSON.parse(JSON.stringify(SIGPC_SEED.planosAcao));
+    }
+  }
+}
+function exportJSON(){
+  const data=JSON.stringify({contratos,avaliacoes,planosAcao,version:'2.1',exported:new Date().toISOString()},null,2);
+  const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(data);a.download='SIGPC_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+function importJSON(){document.getElementById('import-file').click();}
+function handleImport(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(d.contratos)contratos=d.contratos;
+      if(d.avaliacoes)avaliacoes=d.avaliacoes;
+      if(d.planosAcao)planosAcao=d.planosAcao;
+      save();renderDash();updatePABadge();alert('✓ Dados importados! '+contratos.length+' contrato(s), '+avaliacoes.length+' avaliação(ões), '+planosAcao.length+' plano(s) de ação.');
+    }catch(err){alert('Erro ao importar: arquivo inválido.');}
+  };
+  r.readAsText(f);e.target.value='';
+}
+
+// ── DRILL CONTRATOS EM RISCO ──────────────────────────────────────────────
+function openRiscosDrill(ctFilt, mesFilt) {
+  const avs = avaliacoes.filter(a=>
+    a.notaFinal < 2 &&
+    (!ctFilt || a.contratoId===ctFilt) &&
+    (!mesFilt || a.mes===mesFilt)
+  ).sort((a,b)=>a.notaFinal-b.notaFinal);
+
+  if(!avs.length) {
+    alert('Nenhum contrato em risco para o filtro selecionado.');
+    return;
+  }
+
+  const rows = avs.map(av=>{
+    const ct=gc(av.contratoId)||{};
+    const sem=semaforo(av.notaFinal);
+    // find 3 worst pilares
+    const pilSorted = Object.keys(PILARES_DEF).map(p=>({p,n:calcNotaPilar(p,av.pilares[p])})).sort((a,b)=>a.n-b.n);
+    const worst3 = pilSorted.slice(0,3);
+    return `<div style="background:var(--bg3);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;border:.5px solid var(--red-bg)">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div>
+          <div style="font-weight:600;font-size:13px">${ct.cliente||'—'}</div>
+          <div style="font-size:11px;color:var(--txt3);font-family:monospace">${ct.num||'—'} · ${fmtMes(av.mes)}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:24px;font-weight:700;color:${sem.color}">${av.notaFinal.toFixed(2)}</div>
+          <span class="badge ${sem.cls}">${sem.txt}</span>
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:10px;font-weight:600;color:var(--txt3);text-transform:uppercase;margin-bottom:6px">Pilares mais críticos</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${worst3.map(({p,n})=>`<button class="btn btn-sm" style="background:${n<2?'var(--red-bg)':'var(--warn-bg)'};color:${n<2?'var(--red)':'var(--warn)'};border-color:transparent" onclick='openDrill("${av.id}","${p}")'>${p}: ${n.toFixed(1)} 🔍</button>`).join('')}
+        </div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end">
+        <button class="btn btn-sm" onclick='showDetAv("${av.id}")'>Ver avaliação</button>
+        <button class="btn btn-sm btn-primary" onclick='editAv("${av.id}")'>Editar / corrigir</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('drill-box').innerHTML=`
+    <div class="mh">
+      <div>
+        <div class="mt">⚠ Contratos em Risco</div>
+        <div style="font-size:11px;color:var(--txt3);margin-top:2px">${avs.length} avaliação(ões) com nota abaixo de 3,0${mesFilt?' — '+fmtMes(mesFilt):''}</div>
+      </div>
+      <button class="btn btn-sm" onclick="closeDrill()">✕</button>
+    </div>
+    <div style="background:var(--red-bg);color:var(--red);border-radius:var(--r);padding:9px 12px;font-size:12px;margin-bottom:14px">
+      <strong>Atenção:</strong> Contratos abaixo de 3,0 requerem plano de ação imediato. Clique nos pilares críticos para ver o checklist detalhado.
+    </div>
+    <div style="max-height:55vh;overflow-y:auto;padding-right:2px">${rows}</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:.5px solid var(--brd)">
+      <button class="btn" onclick="closeDrill()">Fechar</button>
+    </div>`;
+  document.getElementById('drill-ov').classList.add('open');
+}
+
+// ── DRILL DOWN PILAR ─────────────────────────────────────────────────────
+function openDrill(avId, pilNome) {
+  const av = avaliacoes.find(a=>a.id===avId); if(!av) return;
+  const ct = gc(av.contratoId)||{};
+  const def = PILARES_DEF[pilNome]; if(!def) return;
+  const notaGeral = calcNotaPilar(pilNome, av.pilares[pilNome]);
+  const sem = semaforo(notaGeral);
+
+  // build groups
+  const gruposHTML = Object.entries(def.grupos).map(([gNome, perguntas])=>{
+    let sumApur=0, sumMax=0;
+    const rowsHTML = perguntas.map(([perg, peso], i)=>{
+      const raw   = av.pilares[pilNome]?.[gNome]?.[i] ?? 'sim';
+      const nota  = (typeof raw==='number') ? raw : respToNum(raw);
+      const notaN = (typeof raw==='number') ? raw : nota/3*5;
+      sumApur += nota*peso; sumMax += (typeof raw==='number' ? 5 : 3)*peso;
+      const respStr = (typeof raw==='string') ? raw : (nota>=3?'sim':nota>=2?'parcial':'nao');
+      const respLabel = respStr==='sim'?'✅ Sim':respStr==='parcial'?'⚠️ Parcial':'❌ Não';
+      const cor = notaN>=4?'var(--green)':notaN>=3?'var(--warn)':notaN>=2?'var(--orange)':'var(--red)';
+      const npClass = respStr==='sim'?'np-5':respStr==='parcial'?'np-2':'np-0';
+      const plano = notaN < 4
+        ? `<div class="drill-obs">⚠ ${respLabel} — requer plano de ação</div>`
+        : `<div class="drill-obs" style="color:var(--green)">✓ ${respLabel} — dentro da meta</div>`;
+      return `<div class="drill-row">
+        <span class="nota-pill ${npClass}" style="width:auto;padding:2px 8px;border-radius:12px;font-size:10px">${respLabel}</span>
+        <div style="flex:1">
+          <div class="drill-q">${perg}</div>
+          ${plano}
+        </div>
+        <span class="drill-peso">peso ${peso}</span>
+      </div>`;
+    }).join('');
+    const notaGrupo = sumMax>0?(sumApur/sumMax)*5:0;
+    const corG = pgBarColor(notaGrupo);
+    return `<div class="drill-group">
+      <div class="drill-gh">
+        <span>${gNome}</span>
+        <span style="font-size:13px">${notaGrupo.toFixed(1)}/5</span>
+      </div>
+      ${rowsHTML}
+      <div class="drill-subtotal">
+        <span style="color:var(--txt2)">Subtotal do grupo</span>
+        <span style="color:${corG}">${notaGrupo.toFixed(2)}/5,0 &nbsp;${notaGrupo>=4?'🟢':notaGrupo>=3?'🟡':notaGrupo>=2?'🟠':'🔴'}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // count alerts
+  const totalPergs = Object.values(def.grupos).reduce((s,ps)=>s+ps.length,0);
+  const abaixo4 = Object.entries(def.grupos).reduce((cnt,[g,ps])=>{
+    return cnt + ps.filter(([,],i)=>respToNum(av.pilares[pilNome]?.[g]?.[i]??'sim')<3).length;
+  },0);
+
+  document.getElementById('drill-box').innerHTML=`
+    <div class="mh">
+      <div>
+        <div class="mt" style="font-size:16px">${pilNome} <span style="color:${sem.color};font-size:18px">${notaGeral.toFixed(1)}</span></div>
+        <div style="font-size:11px;color:var(--txt3);margin-top:2px">${ct.cliente||'—'} — ${fmtMes(av.mes)} · ${(def.peso*100).toFixed(0)}% do score total</div>
+      </div>
+      <button class="btn btn-sm" onclick="closeDrill()">✕</button>
+    </div>
+
+    <!-- Resumo rápido -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="background:var(--bg3);border-radius:var(--r);padding:10px 12px;text-align:center">
+        <div style="font-size:10px;color:var(--txt3);margin-bottom:3px">NOTA DO PILAR</div>
+        <div style="font-size:26px;font-weight:700;color:${sem.color}">${notaGeral.toFixed(1)}</div>
+        <div style="font-size:11px;color:var(--txt2)">${sem.txt}</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:var(--r);padding:10px 12px;text-align:center">
+        <div style="font-size:10px;color:var(--txt3);margin-bottom:3px">ITENS ABAIXO DA META</div>
+        <div style="font-size:26px;font-weight:700;color:${abaixo4>0?'var(--red)':'var(--green)'}">${abaixo4}</div>
+        <div style="font-size:11px;color:var(--txt2)">de ${totalPergs} perguntas</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:var(--r);padding:10px 12px;text-align:center">
+        <div style="font-size:10px;color:var(--txt3);margin-bottom:3px">CONFORMIDADE</div>
+        <div style="font-size:26px;font-weight:700;color:${pgBarColor((totalPergs-abaixo4)/totalPergs*5)}">${((totalPergs-abaixo4)/totalPergs*100).toFixed(0)}%</div>
+        <div style="font-size:11px;color:var(--txt2)">itens ≥ 4</div>
+      </div>
+    </div>
+
+    <!-- Legenda -->
+    <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+      <span style="display:flex;align-items:center;gap:6px;font-size:11px"><span class="nota-pill np-5" style="width:auto;padding:2px 8px;border-radius:12px">✅ Sim</span>Atende plenamente → nota 5,0</span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:11px"><span class="nota-pill np-2" style="width:auto;padding:2px 8px;border-radius:12px">⚠️ Parcial</span>Atende parcialmente → nota 3,3</span>
+      <span style="display:flex;align-items:center;gap:6px;font-size:11px"><span class="nota-pill np-0" style="width:auto;padding:2px 8px;border-radius:12px">❌ Não</span>Não atende → nota 0,0</span>
+    </div>
+
+    <div style="max-height:50vh;overflow-y:auto;padding-right:2px">${gruposHTML}</div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:.5px solid var(--brd)">
+      <span style="font-size:11px;color:var(--txt3)">Escala: 0=Não existe · 1=Muito fraco · 2=Melhorar · 3=Regular · 4=Bom · 5=Excelente · Meta ≥ 4</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeDrill()">Fechar</button>
+        <button class="btn btn-primary" onclick='closeDrill();editAv("${avId}")'>Editar avaliação</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('drill-ov').classList.add('open');
+}
+function closeDrill(){document.getElementById('drill-ov').classList.remove('open');}
+document.getElementById('drill-ov').addEventListener('click',e=>{if(e.target===document.getElementById('drill-ov'))closeDrill();});
+
+// ── PLANO DE AÇÃO ─────────────────────────────────────────────────────────
+// planosAcao declared with contratos above
+let editingPA = null;
+const fmtDate = d => d ? new Date(d+'T12:00:00').toLocaleDateString('pt-BR') : '—';
+
+function updatePABadge() {
+  const abertas = planosAcao.filter(p=>p.status==='Aberta'||p.status==='Em andamento').length;
+  const badge = document.getElementById('pa-badge');
+  if(badge){ badge.style.display = abertas?'inline':'none'; badge.textContent = abertas; }
+}
+
+function openPAFromQ(key, pilar, grupo, perg, nota) {
+  editingPA = null;
+  // Check if exists
+  const existing = key ? planosAcao.find(p=>p.key===key) : null;
+  if(existing){ editingPA = existing.id; }
+
+  document.getElementById('pa-modal-title').textContent = existing ? 'Editar plano de ação' : 'Novo plano de ação';
+  populatePAModal();
+  document.getElementById('pa-m-perg').value  = perg;
+  document.getElementById('pa-m-pilar').value = pilar;
+  document.getElementById('pa-m-ct').value    = document.getElementById('av-ct')?.value || '';
+  if(existing){
+    document.getElementById('pa-m-acao').value   = existing.acao||'';
+    document.getElementById('pa-m-resp').value   = existing.resp||'';
+    document.getElementById('pa-m-prazo').value  = existing.prazo||'';
+    document.getElementById('pa-m-prio').value   = existing.prio||'Alta';
+    document.getElementById('pa-m-status').value = existing.status||'Aberta';
+    document.getElementById('pa-m-obs').value    = existing.obs||'';
+  } else {
+    document.getElementById('pa-m-acao').value   = '';
+    document.getElementById('pa-m-resp').value   = '';
+    document.getElementById('pa-m-prazo').value  = '';
+    document.getElementById('pa-m-prio').value   = 'Alta';
+    document.getElementById('pa-m-status').value = 'Aberta';
+    document.getElementById('pa-m-obs').value    = '';
+  }
+  document.getElementById('pa-modal-ov').classList.add('open');
+  // store key for save
+  document.getElementById('pa-modal-ov').dataset.key   = key||'';
+  document.getElementById('pa-modal-ov').dataset.grupo = grupo||'';
+}
+
+function openPAModal() {
+  editingPA = null;
+  document.getElementById('pa-modal-title').textContent = 'Novo plano de ação';
+  populatePAModal();
+  ['pa-m-perg','pa-m-acao','pa-m-resp','pa-m-prazo','pa-m-obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pa-m-prio').value='Alta';
+  document.getElementById('pa-m-status').value='Aberta';
+  document.getElementById('pa-modal-ov').dataset.key='';
+  document.getElementById('pa-modal-ov').dataset.grupo='';
+  document.getElementById('pa-modal-ov').classList.add('open');
+}
+
+function populatePAModal() {
+  const sp = document.getElementById('pa-m-pilar');
+  const sc = document.getElementById('pa-m-ct');
+  const curP = sp.value, curC = sc.value;
+  sp.innerHTML='<option value="">Selecionar...</option>'+Object.keys(PILARES_DEF).map(p=>`<option value="${p}"${p===curP?' selected':''}>${p}</option>`).join('');
+  sc.innerHTML='<option value="">Selecionar...</option>'+contratos.map(c=>`<option value="${c.id}"${c.id===curC?' selected':''}>${c.cliente}</option>`).join('');
+}
+
+function closePAModal(){document.getElementById('pa-modal-ov').classList.remove('open');}
+
+function salvarPA() {
+  const acao = document.getElementById('pa-m-acao').value.trim();
+  if(!acao){alert('Descreva a ação corretiva.');return;}
+  const ov  = document.getElementById('pa-modal-ov');
+  const obj = {
+    id: editingPA || uid(),
+    key: ov.dataset.key || '',
+    pilar: document.getElementById('pa-m-pilar').value,
+    grupo: ov.dataset.grupo || '',
+    perg: document.getElementById('pa-m-perg').value,
+    acao, ctId: document.getElementById('pa-m-ct').value,
+    resp: document.getElementById('pa-m-resp').value,
+    prazo: document.getElementById('pa-m-prazo').value,
+    prio: document.getElementById('pa-m-prio').value,
+    status: document.getElementById('pa-m-status').value,
+    obs: document.getElementById('pa-m-obs').value,
+    createdAt: editingPA ? (planosAcao.find(p=>p.id===editingPA)?.createdAt||new Date().toISOString()) : new Date().toISOString()
+  };
+  if(editingPA) planosAcao = planosAcao.map(p=>p.id===editingPA?obj:p);
+  else planosAcao.push(obj);
+  save(); closePAModal();
+  buildPilares(); // refresh PA buttons
+  if(document.getElementById('pane-planoacao').classList.contains('on')) renderPA();
+}
+
+function delPA(id){if(confirm('Excluir este plano de ação?')){planosAcao=planosAcao.filter(p=>p.id!==id);save();renderPA();buildPilares();}}
+
+function editPA(id){
+  const pa=planosAcao.find(p=>p.id===id);if(!pa)return;
+  editingPA=id;
+  document.getElementById('pa-modal-title').textContent='Editar plano de ação';
+  populatePAModal();
+  document.getElementById('pa-m-perg').value   = pa.perg||'';
+  document.getElementById('pa-m-acao').value   = pa.acao||'';
+  document.getElementById('pa-m-pilar').value  = pa.pilar||'';
+  document.getElementById('pa-m-ct').value     = pa.ctId||'';
+  document.getElementById('pa-m-resp').value   = pa.resp||'';
+  document.getElementById('pa-m-prazo').value  = pa.prazo||'';
+  document.getElementById('pa-m-prio').value   = pa.prio||'Alta';
+  document.getElementById('pa-m-status').value = pa.status||'Aberta';
+  document.getElementById('pa-m-obs').value    = pa.obs||'';
+  document.getElementById('pa-modal-ov').dataset.key   = pa.key||'';
+  document.getElementById('pa-modal-ov').dataset.grupo = pa.grupo||'';
+  document.getElementById('pa-modal-ov').classList.add('open');
+}
+
+let _paActivePilar = '';
+// Helper: classifica semáforo de prazo
+function getSemaforo(pa) {
+  if(!pa.prazo || pa.status==='Concluída' || pa.status==='Cancelada') return null;
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const prazoDate = new Date(pa.prazo+'T12:00:00');
+  const dias = Math.round((prazoDate - hoje)/(1000*60*60*24));
+  if(dias < 0)   return {tipo:'vencido',  label:'⛔ Vencido',         cls:'sem-vencido', dias};
+  if(dias <= 1)  return {tipo:'critico',  label:'🔴 Crítico',          cls:'sem-critico', dias};
+  if(dias <= 3)  return {tipo:'tratar',   label:'🟠 Tratar',           cls:'sem-tratar',  dias};
+  if(dias <= 4)  return {tipo:'alerta',   label:'🟡 Alerta',           cls:'sem-alerta',  dias};
+  return null;
+}
+
+function renderPA() {
+  // populate selects
+  const sc = document.getElementById('pa-ct-fil');
+  if(sc){ const cur=sc.value; sc.innerHTML='<option value="">Todos os contratos</option>'+contratos.map(c=>`<option value="${c.id}"${c.id===cur?' selected':''}>${c.cliente}</option>`).join(''); }
+
+  // pilar filter pills
+  const pf = document.getElementById('pa-pilar-filter');
+  if(pf) pf.innerHTML = `<button class="pf-btn ${!_paActivePilar?'on':''}" onclick="_paActivePilar='';renderPA()">Todos</button>`
+    + Object.keys(PILARES_DEF).map(p=>`<button class="pf-btn ${_paActivePilar===p?'on':''}" onclick="_paActivePilar='${p}';renderPA()">${p}</button>`).join('');
+
+  // filters
+  const q    = (document.getElementById('pa-q')?.value||'').toLowerCase();
+  const ctF  = document.getElementById('pa-ct-fil')?.value||'';
+  const stF  = document.getElementById('pa-status-fil')?.value||'';
+  const semF = document.getElementById('pa-sem-fil')?.value||'';
+
+  const list = planosAcao.filter(p=>{
+    if(_paActivePilar && p.pilar!==_paActivePilar) return false;
+    if(ctF && p.ctId!==ctF) return false;
+    if(stF && p.status!==stF) return false;
+    if(q && !(p.acao+p.perg+p.resp+p.pilar).toLowerCase().includes(q)) return false;
+    if(semF){ const s=getSemaforo(p); if(!s||s.tipo!==semF) return false; }
+    return true;
+  });
+
+  // metrics — always based on ALL planos (not filtered)
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const tot=planosAcao.length, ab=planosAcao.filter(p=>p.status==='Aberta').length;
+  const and=planosAcao.filter(p=>p.status==='Em andamento').length, conc=planosAcao.filter(p=>p.status==='Concluída').length;
+  const nAlerta  = planosAcao.filter(p=>{ const s=getSemaforo(p); return s?.tipo==='alerta'; }).length;
+  const nTratar  = planosAcao.filter(p=>{ const s=getSemaforo(p); return s?.tipo==='tratar'; }).length;
+  const nCritico = planosAcao.filter(p=>{ const s=getSemaforo(p); return s?.tipo==='critico'||s?.tipo==='vencido'; }).length;
+
+  const metricsEl=document.getElementById('pa-metrics');
+  if(metricsEl) metricsEl.innerHTML=`
+    <div class="metric"><div class="m-lbl">Total de ações</div><div class="m-val">${tot}</div><div class="m-sub">cadastradas</div></div>
+    <div class="metric"><div class="m-lbl">Abertas</div><div class="m-val" style="color:var(--red)">${ab}</div><div class="m-sub">aguardando início</div></div>
+    <div class="metric"><div class="m-lbl">Em andamento</div><div class="m-val" style="color:var(--warn)">${and}</div><div class="m-sub">em execução</div></div>
+    <div class="metric" style="cursor:${nCritico>0?'pointer':'default'}" onclick="${nCritico>0?`document.getElementById('pa-sem-fil').value='critico';renderPA()`:''}" title="${nCritico>0?'Clique para filtrar críticos':''}">
+      <div class="m-lbl">Atenção ao prazo ${nCritico>0?'⚠':''}</div>
+      <div style="display:flex;gap:8px;align-items:flex-end;margin-top:4px">
+        <span title="Alerta (4d)"><span class="sem-badge sem-alerta">🟡 ${nAlerta}</span></span>
+        <span title="Tratar (2–3d)"><span class="sem-badge sem-tratar">🟠 ${nTratar}</span></span>
+        <span title="Crítico/Vencido"><span class="sem-badge sem-critico">🔴 ${nCritico}</span></span>
+      </div>
+    </div>`;
+
+  const el = document.getElementById('pa-list');
+  if(!list.length){el.innerHTML='<div class="card"><div class="empty">Nenhum plano de ação encontrado' + (semF||stF||ctF||q?' para os filtros selecionados.':'. Ao avaliar um contrato, clique em "⚠ Criar PA" nas notas abaixo da meta.') + '</div></div>';return;}
+
+  const prioCor = {Alta:'var(--red)',Média:'var(--warn)',Baixa:'var(--txt3)'};
+  el.innerHTML = list.map(pa=>{
+    const ct = gc(pa.ctId)||{};
+    const sem = getSemaforo(pa);
+    const semBadgeHtml = sem
+      ? `<span class="sem-badge ${sem.cls}" title="${sem.label}">${sem.label}${sem.dias>=0?' ('+sem.dias+'d)':''}</span>`
+      : '';
+    const cardBorder = sem ? (sem.tipo==='vencido'||sem.tipo==='critico' ? 'border-color:var(--red)' : sem.tipo==='tratar' ? 'border-color:var(--orange)' : 'border-color:#6B5500') : '';
+    return `<div class="pa-card" style="${cardBorder}">
+      <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:240px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap">
+            <span class="badge b-sec" style="font-size:10px">${pa.pilar||'—'}</span>
+            ${pa.grupo?`<span style="font-size:10px;color:var(--txt3)">${pa.grupo}</span>`:''}
+            <span style="font-size:11px;font-weight:600;color:${prioCor[pa.prio]||'var(--txt3)'}">● ${pa.prio}</span>
+          </div>
+          ${pa.perg?`<div style="font-size:11px;color:var(--txt3);margin-bottom:5px;font-style:italic">Origem: ${pa.perg.slice(0,80)}${pa.perg.length>80?'…':''}</div>`:''}
+          <div style="font-size:13px;font-weight:500;line-height:1.4;margin-bottom:6px">${pa.acao}</div>
+          ${pa.obs?`<div style="font-size:11px;color:var(--txt2);background:var(--bg3);border-radius:var(--r);padding:5px 8px;margin-top:4px">${pa.obs}</div>`:''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;min-width:160px;align-items:flex-end">
+          <select class="pa-status-sel" onchange="updatePAStatus('${pa.id}',this.value)">
+            ${['Aberta','Em andamento','Concluída','Cancelada'].map(s=>`<option${s===pa.status?' selected':''}>${s}</option>`).join('')}
+          </select>
+          <div style="font-size:11px;color:var(--txt2);text-align:right">
+            <div><b>Responsável:</b> ${pa.resp||'—'}</div>
+            <div><b>Contrato:</b> ${ct.cliente||'—'}</div>
+            <div style="margin-top:4px">
+              <div><b>Prazo:</b> ${fmtDate(pa.prazo)}</div>
+              ${semBadgeHtml ? `<div style="margin-top:4px;display:flex;justify-content:flex-end">${semBadgeHtml}</div>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:4px">
+            <button class="btn btn-sm" onclick='editPA("${pa.id}")'>✏ Editar</button>
+            <button class="btn btn-sm btn-danger" onclick='delPA("${pa.id}")'>✕</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updatePAStatus(id, status){
+  planosAcao=planosAcao.map(p=>p.id===id?{...p,status}:p);
+  save();
+  if(document.getElementById('pane-planoacao').classList.contains('on')) renderPA();
+}
+
+document.getElementById('pa-modal-ov').addEventListener('click',e=>{if(e.target===document.getElementById('pa-modal-ov'))closePAModal();});
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+let _lastChartData = null;
+window.addEventListener('resize', ()=>{
+  if(_lastChartData) drawEvolChart(..._lastChartData);
+});
+loadData();
+// Auto-save on changes
+const _origSalvarAv = salvarAvaliacao;
+renderDash();
+updatePABadge();
+</script>
+</body>
+</html>
